@@ -308,6 +308,17 @@ Fuera de la base, y sin forma de verificar desde el repo: bundle ID final,
 filtradas en Supabase, y Turnstile cuando exista frontend y verificación
 server-side.
 
+> **Precisión añadida el 2026-11-16 (PIN de staff).** El runbook
+> [`docs/pin-hardening.md`](pin-hardening.md) verifica los controles de Auth que
+> cubren el login por PIN y deja el script `scripts/verify-supabase-auth.mjs`.
+> Dos correcciones a la lista de arriba: (1) la protección de contraseñas
+> filtradas **no aplica** a un PIN aleatorio de 6 dígitos y activar reglas de
+> fuerza de contraseña provocaría `WeakPasswordError` en todo el staff existente;
+> (2) el rate limit del token endpoint (`/auth/v1/token`, 150 req/5 min por IP,
+> customizable) sí existe y es la frontera real — ese era el control a verificar,
+> no la calidad de la contraseña. CAPTCHA sigue requiriendo el `captchaToken`
+> del móvil antes de activarse en el dashboard.
+
 ## 7. Teléfono de soporte: el operador publica el número real (cerrado el 2026-10-23)
 
 **Estado:** cerrado el 2026-10-23 —el operador tomó la decisión y la migración
