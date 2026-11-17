@@ -986,6 +986,95 @@ export async function createTestDb(): Promise<TestDbContext> {
     $$;
   `);
 
+  // `can_manage_location` es la frontera que la API llama para autorizar
+  // operaciones de órdenes (updateStatus, validatePickupCode) porque escribe con
+  // service_role y RLS no la cubre. Se instala COPANDO el ledger, con sus dos
+  // dependencias, en vez de reescribir la regla en el arnés: un test que usara
+  // un `canManageLocation` falso aprobaría permisos que la base real niega.
+  //
+  // `auth.uid()` es la definición de Supabase, incluido el fallback a
+  // `request.jwt.claims` —el mismo GUC que la API pone con set_config en la
+  // transacción, y el que el espejo filtró del DDL de arriba (línea ~106).
+  await client.unsafe(`
+    create schema if not exists auth;
+    create or replace function auth.uid() returns uuid language sql stable as $b$
+       select coalesce(
+         nullif(current_setting('request.jwt.claim.sub', true), ''),
+         (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')
+       )::uuid
+     $b$;
+  `);
+
+  await client.unsafe(`
+    create or replace function public.business_member_role(p_business_id uuid)
+    returns public.business_member_role
+    language sql
+    stable
+    security definer
+    set search_path = ''
+    as $$
+      select m.role
+      from public.business_members m
+      where m.business_id = p_business_id
+        and m.user_id = auth.uid()
+        and m.deleted_at is null
+        and m.status = 'active'
+      limit 1
+    $$;
+  `);
+
+  // Copia de `20261020193222_shared_session_promise.sql`: el dueño alcanza
+  // todas las sucursales del negocio; gerente y staff sólo las filas vivas de
+  // `business_member_locations`. Sin filas de alcance, no concede nada.
+  await client.unsafe(`
+    create or replace function public.can_manage_location(p_business_id uuid, p_location_id uuid)
+    returns boolean
+    language sql
+    stable
+    security definer
+    set search_path = ''
+    as $$
+      with member as (
+        select m.id,
+               m.session_ttl_hours,
+               m.last_authenticated_at
+        from public.business_members m
+        where m.business_id = p_business_id
+          and m.user_id = auth.uid()
+          and m.deleted_at is null
+      ),
+      role_of as (
+        select public.business_member_role(p_business_id) as member_role
+      )
+      select coalesce((
+        select case
+          when not exists (
+            select 1
+            from public.business_locations bl
+            where bl.id = p_location_id
+              and bl.business_id = p_business_id
+          ) then false
+          when r.member_role is null then false
+          when not public.business_member_session_inside_promise(
+                 m.session_ttl_hours,
+                 m.last_authenticated_at
+               ) then false
+          when r.member_role = 'owner' then true
+          when exists (
+            select 1
+            from public.business_member_locations l
+            where l.member_id = m.id
+              and l.location_id = p_location_id
+              and l.deleted_at is null
+          ) then true
+          else false
+        end
+        from member m
+        cross join role_of r
+      ), false);
+    $$;
+  `);
+
   const db: TestDatabase = drizzle({ client });
   let stopped = false;
   return {

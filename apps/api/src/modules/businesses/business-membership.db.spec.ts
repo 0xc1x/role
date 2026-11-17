@@ -333,36 +333,11 @@ function callSites(): CallSite[] {
         );
       },
     },
-    {
-      name: 'OrdersService.validatePickupCode (la fila bloqueada)',
-      ask: async (user, f) => {
-        const order = await seedOrder(
-          ctx.db,
-          f.consumerId,
-          f.offerId,
-          f.businessId,
-          { status: 'ready_for_pickup' },
-        );
-        return asAnswer(() =>
-          orders.validatePickupCode(user, order.id, order.pickup_code),
-        );
-      },
-    },
-    {
-      name: 'OrdersService.updateStatus (la fila bloqueada)',
-      ask: async (user, f) => {
-        const order = await seedOrder(
-          ctx.db,
-          f.consumerId,
-          f.offerId,
-          f.businessId,
-          { status: 'pending' },
-        );
-        return asAnswer(() =>
-          orders.updateStatus(user, order.id, { status: 'confirmed' }),
-        );
-      },
-    },
+    // validatePickupCode y updateStatus NO están acá a propósito. Ya no
+    // preguntan «¿eres el dueño del negocio?» sino «¿administras la sucursal
+    // de este pedido?», que es lo que responde `can_manage_location` en SQL.
+    // Su punto fijo es `BEFORE_LOCATION_SCOPE`, más abajo: el staff con alcance
+    // sobre la sucursal SÍ opera, y un manager sin filas de alcance NO.
   ];
 }
 
@@ -483,6 +458,61 @@ describe('una sola respuesta a «¿esto es mi negocio?» (DB real)', () => {
           const after = await site.ask(user, f);
 
           expect(after, `${site.name} para ${persona}`).toBe(BEFORE[persona]);
+        }
+      });
+    }
+  });
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // La pregunta de SUCURSAL. `updateStatus` y `validatePickupCode` dejaron de
+  // exigir `role = 'owner'` para espejar a `set_order_status` y
+  // `validate_pickup_code`, que autorizan con `can_manage_location`.
+  //
+  // El punto fijo cambia con la pregunta, y por eso no pueden seguir en la
+  // tabla de cuatro: el fixture da alcance al STAFF sobre la sucursal, no al
+  // manager. Negar al staff acá sería mantener el bug que teníamos —la API
+  // exigía dueño donde SQL exige alcance—.
+  const BEFORE_LOCATION_SCOPE: Record<Persona, Answer> = {
+    owner: 'allowed',
+    manager: 'denied', // miembro sin filas en business_member_locations
+    staff: 'allowed', // una fila viva apunta a la sucursal del fixture
+    stranger: 'denied',
+  };
+
+  const ORDER_LOCATION_CALL_SITES: CallSite[] = [
+    {
+      name: 'OrdersService.validatePickupCode (alcance de sucursal)',
+      ask: async (user, f) => {
+        const order = await seedOrder(ctx.db, f.consumerId, f.offerId, f.businessId, {
+          status: 'ready_for_pickup',
+        });
+        return asAnswer(() =>
+          orders.validatePickupCode(user, order.id, order.pickup_code),
+        );
+      },
+    },
+    {
+      name: 'OrdersService.updateStatus (alcance de sucursal)',
+      ask: async (user, f) => {
+        const order = await seedOrder(ctx.db, f.consumerId, f.offerId, f.businessId, {
+          status: 'pending',
+        });
+        return asAnswer(() =>
+          orders.updateStatus(user, order.id, { status: 'confirmed' }),
+        );
+      },
+    },
+  ];
+
+  describe('la pregunta de sucursal: can_manage_location (DB real)', () => {
+    for (const site of ORDER_LOCATION_CALL_SITES) {
+      test(site.name, async () => {
+        const f = await fixture();
+        for (const persona of PERSONAS) {
+          const after = await site.ask(f[persona], f);
+          expect(after, `${site.name} para ${persona}`).toBe(
+            BEFORE_LOCATION_SCOPE[persona],
+          );
         }
       });
     }

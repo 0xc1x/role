@@ -697,6 +697,36 @@ export class BusinessesRepository {
   }
 
   /**
+   * Espejo de `public.can_manage_location(business_id, location_id)`, LA
+   * definición de "administro esta sucursal" que usan las policies y los RPCs.
+   *
+   * No reimplementa la regla en TypeScript: la llama. La función lee
+   * `auth.uid()`, y esta API no tiene el JWT del usuario —tiene el id ya
+   * verificado por el guard—, así que se lo declara a la base con
+   * `set_config('request.jwt.claims', ..., true)` dentro de la transacción que
+   * recibe el llamador. El GUC muere con esa transacción y no se derrama al
+   * pooler. Es el mismo patrón que `StaffRepository.sessionStateAsCaller`.
+   *
+   * `executor` es OBLIGATORIO (no default): sin transacción, `is_local = true`
+   * no tendría ámbito y el `sub` quedaría colgado en la conexión del pool.
+   */
+  async canManageLocation(
+    executor: Database,
+    businessId: string,
+    locationId: string,
+    userId: string,
+  ): Promise<boolean> {
+    const claims = JSON.stringify({ sub: userId, role: 'authenticated' });
+    await executor.execute(
+      sql`select set_config('request.jwt.claims', ${claims}, true)`,
+    );
+    const rows = (await executor.execute(
+      sql`select public.can_manage_location(${businessId}::uuid, ${locationId}::uuid) as ok`,
+    )) as { ok: boolean }[];
+    return rows[0]?.ok === true;
+  }
+
+  /**
    * THE fact: what role the caller has in this business right now.
    *
    * `null` when the caller is not a member that grants anything. It does NOT

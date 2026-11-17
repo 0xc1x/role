@@ -31,6 +31,12 @@ const mockAdminUser = {
   role: 'admin' as const,
 };
 
+const mockStrangerUser = {
+  id: 'user-2',
+  email: 'stranger@test.com',
+  role: 'user' as const,
+};
+
 const makeOrderRow = (overrides: Record<string, any> = {}) => ({
   id: 'order-1',
   user_id: 'user-1',
@@ -149,6 +155,7 @@ describe('OrdersService', () => {
           provide: BusinessesRepository,
           useValue: {
             roleOf: jest.fn(),
+            canManageLocation: jest.fn(),
             ownedBusinessIds: jest.fn(),
           },
         },
@@ -174,6 +181,13 @@ describe('OrdersService', () => {
     businessesRepository.roleOf.mockImplementation(
       async (_businessId: string, userId: string) =>
         userId === mockBusinessUser.id ? 'owner' : null,
+    );
+    // `can_manage_location` en SQL: el dueño alcanza todas las sucursales del
+    // negocio; un miembro sólo las de su alcance. Este default replica el caso
+    // del fixture y los tests de alcance lo sobrescriben.
+    businessesRepository.canManageLocation.mockImplementation(
+      async (_tx: unknown, _businessId: string, _locationId: string, userId: string) =>
+        userId === mockBusinessUser.id,
     );
   });
 
@@ -649,6 +663,32 @@ describe('OrdersService', () => {
       expect(result.status).toBe('completed');
     });
 
+    // SQL autoriza validate_pickup_code por can_manage_location, no por rol.
+    // Un miembro con alcance de la sucursal puede entregar; uno sin alcance no.
+    it('permite validar la recogida a un miembro con alcance de sucursal', async () => {
+      happyMocks();
+      businessesRepository.roleOf.mockResolvedValue('manager');
+      businessesRepository.canManageLocation.mockResolvedValue(true);
+
+      const result = await service.validatePickupCode(
+        mockBusinessUser,
+        'order-1',
+        'ABC123',
+      );
+
+      expect(result.status).toBe('completed');
+    });
+
+    it('rechaza validar la recogida sin alcance sobre la sucursal del pedido', async () => {
+      happyMocks();
+      businessesRepository.canManageLocation.mockResolvedValue(false);
+
+      await expect(
+        service.validatePickupCode(mockBusinessUser, 'order-1', 'ABC123'),
+      ).rejects.toThrow('UNAUTHORIZED');
+      expect(ordersRepository.updateStatus).not.toHaveBeenCalled();
+    });
+
     it('UNAUTHORIZED si el caller no es el dueño del negocio (o no existe)', async () => {
       happyMocks(businessLocked());
 
@@ -1059,6 +1099,59 @@ describe('OrdersService', () => {
   });
 
   describe('updateStatus', () => {
+    // El early return de "ya está en ese estado" NO puede preceder a la
+    // autorización: filtraría la orden a cualquier autenticado que conozca el id.
+    it('rejects a stranger even when the requested status is the current one', async () => {
+      ordersRepository.findByIdForUpdate.mockResolvedValue(
+        makeOrderWithBusiness({
+          order: makeOrderRow({ status: 'confirmed', user_id: 'user-1' }),
+        }),
+      );
+      businessesRepository.canManageLocation.mockResolvedValue(false);
+
+      await expect(
+        service.updateStatus(mockStrangerUser, 'order-1', {
+          status: 'confirmed',
+        }),
+      ).rejects.toThrow(ForbiddenException);
+      expect(ordersRepository.updateStatus).not.toHaveBeenCalled();
+    });
+
+    it('returns the order to its owner when the requested status is the current one', async () => {
+      ordersRepository.findByIdForUpdate.mockResolvedValue(
+        makeOrderWithBusiness({
+          order: makeOrderRow({ status: 'confirmed', user_id: 'user-1' }),
+        }),
+      );
+
+      const result = await service.updateStatus(mockAuthUser, 'order-1', {
+        status: 'confirmed',
+      });
+
+      expect(result.status).toBe('confirmed');
+      expect(ordersRepository.updateStatus).not.toHaveBeenCalled();
+    });
+
+    // La API escribe con service_role: RLS no la cubre. El permiso tiene que
+    // salir de la misma función SQL que usa el RPC set_order_status.
+    it('lets the business advance only up to ready_for_pickup, never to completed', async () => {
+      ordersRepository.findByIdForUpdate.mockResolvedValue(
+        makeOrderWithBusiness({
+          order: makeOrderRow({ status: 'picked_up', user_id: 'consumer-1' }),
+        }),
+      );
+      ordersRepository.updateStatus.mockResolvedValue(
+        makeOrderRow({ status: 'completed', user_id: 'consumer-1' }),
+      );
+      businessesRepository.canManageLocation.mockResolvedValue(true);
+
+      await expect(
+        service.updateStatus(mockBusinessUser, 'order-1', {
+          status: 'completed',
+        }),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
     it('should transition order status when allowed', async () => {
       const locked = makeOrderWithBusiness({
         order: makeOrderRow({ status: 'pending', user_id: 'user-1' }),
@@ -1113,7 +1206,8 @@ describe('OrdersService', () => {
       ordersRepository.updateStatus.mockResolvedValue(updated);
       businessesRepository.roleOf.mockResolvedValue('owner');
 
-      await service.updateStatus(mockBusinessUser, 'order-1', {
+      // El negocio ya no puede completar por PATCH: admin sí, dentro del grafo.
+      await service.updateStatus(mockAdminUser, 'order-1', {
         status: 'completed',
       });
 
@@ -1211,7 +1305,7 @@ describe('OrdersService', () => {
       businessesRepository.roleOf.mockResolvedValue('owner');
 
       getFlag.mockReturnValue(false);
-      await service.updateStatus(mockBusinessUser, 'order-1', {
+      await service.updateStatus(mockAdminUser, 'order-1', {
         status: 'completed',
       });
 
@@ -1231,7 +1325,7 @@ describe('OrdersService', () => {
       getFlag.mockImplementation(
         (key: string) => key === 'ENABLE_API_MIRROR_ORDERS',
       );
-      await service.updateStatus(mockBusinessUser, 'order-1', {
+      await service.updateStatus(mockAdminUser, 'order-1', {
         status: 'completed',
       });
 
@@ -1346,6 +1440,7 @@ describe('OrdersService.emitOrderChange (notificaciones)', () => {
           provide: BusinessesRepository,
           useValue: {
             roleOf: jest.fn(),
+            canManageLocation: jest.fn(),
             ownedBusinessIds: jest.fn(),
           },
         },

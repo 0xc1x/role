@@ -46,10 +46,10 @@ describe('order status machine', () => {
 
   describe('canActorTransition matrix', () => {
     const ownershipCases = [
-      { isOrderOwner: true, isBusinessOwner: false, label: 'order-owner' },
-      { isOrderOwner: false, isBusinessOwner: true, label: 'business-owner' },
-      { isOrderOwner: false, isBusinessOwner: false, label: 'stranger' },
-      { isOrderOwner: true, isBusinessOwner: true, label: 'both' },
+      { isOrderOwner: true, canManageLocation: false, label: 'order-owner' },
+      { isOrderOwner: false, canManageLocation: true, label: 'business-with-scope' },
+      { isOrderOwner: false, canManageLocation: false, label: 'stranger' },
+      { isOrderOwner: true, canManageLocation: true, label: 'both' },
     ] as const;
 
     it.each(
@@ -63,7 +63,7 @@ describe('order status machine', () => {
               ...own,
               expected: canActorTransition(role, from, to, {
                 isOrderOwner: own.isOrderOwner,
-                isBusinessOwner: own.isBusinessOwner,
+                canManageLocation: own.canManageLocation,
               }),
             })),
           ),
@@ -71,9 +71,9 @@ describe('order status machine', () => {
       ),
     )(
       '$role | $from→$to | $label => $expected',
-      ({ role, from, to, isOrderOwner, isBusinessOwner, expected }) => {
+      ({ role, from, to, isOrderOwner, canManageLocation, expected }) => {
         expect(
-          canActorTransition(role, from, to, { isOrderOwner, isBusinessOwner }),
+          canActorTransition(role, from, to, { isOrderOwner, canManageLocation }),
         ).toBe(expected);
       },
     );
@@ -82,7 +82,7 @@ describe('order status machine', () => {
       expect(
         canActorTransition('user', 'pending', 'cancelled', {
           isOrderOwner: true,
-          isBusinessOwner: false,
+          canManageLocation: false,
         }),
       ).toBe(true);
     });
@@ -91,34 +91,34 @@ describe('order status machine', () => {
       expect(
         canActorTransition('user', 'pending', 'confirmed', {
           isOrderOwner: true,
-          isBusinessOwner: false,
+          canManageLocation: false,
         }),
       ).toBe(false);
     });
 
-    it('lets business owner advance to ready_for_pickup', () => {
+    it('lets business with location scope advance to ready_for_pickup', () => {
       expect(
         canActorTransition('business', 'confirmed', 'ready_for_pickup', {
           isOrderOwner: false,
-          isBusinessOwner: true,
+          canManageLocation: true,
         }),
       ).toBe(true);
     });
 
-    it('blocks business role without ownership from advancing', () => {
+    it('blocks business without location scope from advancing', () => {
       expect(
         canActorTransition('business', 'confirmed', 'ready_for_pickup', {
           isOrderOwner: false,
-          isBusinessOwner: false,
+          canManageLocation: false,
         }),
       ).toBe(false);
     });
 
-    it('blocks business role without ownership from expiring', () => {
+    it('blocks business without location scope from expiring', () => {
       expect(
         canActorTransition('business', 'pending', 'expired', {
           isOrderOwner: false,
-          isBusinessOwner: false,
+          canManageLocation: false,
         }),
       ).toBe(false);
     });
@@ -127,9 +127,33 @@ describe('order status machine', () => {
       expect(
         canActorTransition('admin', 'picked_up', 'completed', {
           isOrderOwner: false,
-          isBusinessOwner: false,
+          canManageLocation: false,
         }),
       ).toBe(true);
+    });
+
+    // Espejo de la restricción de `set_order_status` (SQL): picked_up,
+    // completed y expired son del sistema. El negocio entrega con el código.
+    it('does not let the business mark picked_up or completed (pickup code required)', () => {
+      const scoped = { isOrderOwner: false, canManageLocation: true };
+      expect(
+        canActorTransition('business', 'ready_for_pickup', 'picked_up', scoped),
+      ).toBe(false);
+      expect(
+        canActorTransition('business', 'picked_up', 'completed', scoped),
+      ).toBe(false);
+      expect(
+        canActorTransition('business', 'ready_for_pickup', 'completed', scoped),
+      ).toBe(false);
+    });
+
+    it('reserves expired to the system even for a scoped business', () => {
+      expect(
+        canActorTransition('business', 'ready_for_pickup', 'expired', {
+          isOrderOwner: false,
+          canManageLocation: true,
+        }),
+      ).toBe(false);
     });
   });
 

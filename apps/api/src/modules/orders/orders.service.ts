@@ -443,16 +443,18 @@ export class OrdersService {
           'UNAUTHORIZED: No tienes permiso para validar este pedido',
         );
       }
-      // El HECHO —qué rol tiene quien pregunta en el negocio del pedido— lo
-      // contesta el modelo de membresías; lo que se EXIGE es el dueño, y
-      // está escrito acá. Antes la respuesta venía del join contra
-      // `business_ownership`, que era la tercera copia del mismo predicado.
-      const role = await this.businessesRepository.roleOf(
-        locked.order.business_id,
-        user.id,
-        tx,
-      );
-      if (role !== 'owner') {
+      // La RPC `validate_pickup_code` autoriza por `can_manage_location` sobre
+      // la sucursal del pedido, NO por `role = 'owner'`. Un manager o un staff
+      // con alcance puede entregar; un dueño sin alcance sobre esa sucursal no.
+      // Preguntar el rol acá era una regla distinta de la de SQL.
+      if (
+        !(await this.businessesRepository.canManageLocation(
+          tx,
+          locked.order.business_id,
+          locked.order.business_location_id,
+          user.id,
+        ))
+      ) {
         throw new ForbiddenException(
           'UNAUTHORIZED: No tienes permiso para validar este pedido',
         );
@@ -681,6 +683,25 @@ export class OrdersService {
       const current = locked.order.status;
       const next = body.status;
 
+      const isOrderOwner = locked.order.user_id === user.id;
+      // La autorización va ANTES del early return: si el estado pedido ya es el
+      // actual, devolver la fila sin comprobar quién pregunta filtraría la orden
+      // a cualquier autenticado que conociera el uuid (IDOR).
+      // El permiso de negocio es `can_manage_location` de la base, no el rol;
+      // admin lo bypassea igual que en el RPC set_order_status.
+      const canManageLocation =
+        user.role === 'admin' ||
+        (await this.businessesRepository.canManageLocation(
+          tx,
+          locked.order.business_id,
+          locked.order.business_location_id,
+          user.id,
+        ));
+
+      if (!isOrderOwner && !canManageLocation) {
+        throw new ForbiddenException('You cannot access this order');
+      }
+
       if (current === next) {
         return locked.order;
       }
@@ -691,18 +712,10 @@ export class OrdersService {
         );
       }
 
-      const isOrderOwner = locked.order.user_id === user.id;
-      const role = await this.businessesRepository.roleOf(
-        locked.order.business_id,
-        user.id,
-        tx,
-      );
-      const isBusinessOwner = role === 'owner';
-
       if (
         !canActorTransition(user.role, current, next, {
           isOrderOwner,
-          isBusinessOwner,
+          canManageLocation,
         })
       ) {
         throw new ForbiddenException(
