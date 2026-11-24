@@ -38,6 +38,24 @@ cuando toca (art. 68.12), no tener contratos de confidencialidad con
 encargados (art. 68.9), no hacer la evaluación de impacto cuando toca
 (art. 68.5) y usar datos para fines no declarados (art. 68.2).
 
+### 1.1 Estado tras la remediación (2026-11-24)
+
+| Hallazgo | Estado | Evidencia |
+| --- | --- | --- |
+| H-01 identidad del responsable | ❌ abierto — decisión de negocio | `app_config` sigue con placeholders |
+| H-02 plazos y citas del copy | ✅ cerrado | landing + móvil, con tests |
+| H-03 portabilidad y baja en móvil | ✅ cerrado | `/profile/export-data`; `DELETE /auth/account` desde Ajustes |
+| H-04 interés legítimo | ⚠️ borrador | `docs/lopdp-legitimate-interest.md` — pendiente de aprobación |
+| H-05 runbook de brechas | ✅ documento; ⚠️ dueños por nombrar | `docs/breach-notification.md` |
+| H-06 retención | ⚠️ copy honesto; ❌ sin job de purga | ver el ruling en la sección 7 |
+| H-07 transferencias | ⚠️ inventario; ❌ mecanismo externo | `docs/lopdp-transfers.md` |
+| H-08 promesa de categorías | ✅ cerrado | copy móvil corregido |
+| H-09 DPD | ⚠️ evaluación sin decidir | `docs/lopdp-dpd-assessment.md` |
+| H-10 RNPD/RAT | ⚠️ insumo listo; ❌ inscripción externa | `docs/lopdp-treatment-inventory.md` |
+| H-11 revocación de marketing | ✅ cerrado | toggle en Ajustes con `unsubscribed_at` |
+| H-12 menores | ❌ abierto | sin control de edad |
+| H-13/H-14 contratos y EIPD | ❌ externos | sin evidencia en repo |
+
 ## 2. Fuentes primarias
 
 Normativa base:
