@@ -584,6 +584,10 @@ export const strings = {
 		marketingUnsubscribedAt: "Dada de baja el {date}",
 		exportMyData: "Descargar mis datos",
 		exportMyDataHint: "Recibe una copia de tus datos en formato JSON.",
+		exportMyDataAction: "Generar copia",
+		exportMyDataAgain: "Generar otra copia",
+		exportMyDataCopy: "Copiar JSON",
+		exportMyDataCopied: "Copiado al portapapeles",
 		deleteAccount: "Eliminar mi cuenta",
 		deleteAccountHint:
 			"Suprime o anonimiza tus datos. Las reservas y balances se conservan anonimizados por obligaciones contables.",

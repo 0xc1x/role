@@ -27,6 +27,7 @@ import {
 } from "@/src/features/profile/hooks";
 import { MarketingConsentRow } from "@/src/features/profile/components/MarketingConsentRow";
 import { DeleteAccountCard } from "@/src/features/profile/components/DeleteAccountCard";
+import { ExportDataCard } from "@/src/features/profile/components/ExportDataCard";
 import { spacing, radii } from "@/src/core/theme/spacing";
 import { withAlpha } from "@/src/core/theme/alpha";
 import {
@@ -224,6 +225,12 @@ export default function SettingsScreen() {
 							onError: () => toast.error(strings.common.error),
 						})
 					}
+				/>
+
+				<SectionTitle>{strings.settings.exportMyData}</SectionTitle>
+				<ExportDataCard
+					busy={false}
+					onExport={() => router.push("/profile/export-data")}
 				/>
 
 				<SectionTitle>{strings.settings.about}</SectionTitle>

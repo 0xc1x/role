@@ -309,6 +309,57 @@ export const profileRepository = {
 		if (error) throw toAppError(error, "Error al actualizar método de pago");
 	},
 
+	/**
+	 * Portabilidad (LOPDP art. 17): copia de los datos del titular en un
+	 * objeto JSON. Cada tabla se lee con Supabase directo bajo RLS y se filtra
+	 * por el id del token — nunca por un id que venga en la petición.
+	 */
+	async exportMyData(
+		userId: string,
+	): Promise<Record<string, unknown> & { exported_at: string; user_id: string }> {
+		const own = async (table: string): Promise<unknown[]> => {
+			const { data, error } = await supabase
+				.from(table)
+				.select("*")
+				.eq("user_id", userId);
+			if (error) throw toAppError(error, "Error al exportar tus datos");
+			return (data ?? []) as unknown[];
+		};
+
+		const { data: profile, error: profileError } = await supabase
+			.from("profiles")
+			.select("id, email, full_name, phone, city, created_at")
+			.eq("id", userId)
+			.maybeSingle();
+		if (profileError) throw toAppError(profileError, "Error al exportar tus datos");
+
+		const [preferences, consents, marketing, notifications, addresses, favorites, reviews, orders] =
+			await Promise.all([
+				own("user_preferences"),
+				own("user_consents"),
+				own("marketing_preferences"),
+				own("consumer_notification_preferences"),
+				own("saved_addresses"),
+				own("favorites"),
+				own("reviews"),
+				own("orders"),
+			]);
+
+		return {
+			exported_at: new Date().toISOString(),
+			user_id: userId,
+			profile: profile ?? null,
+			preferences,
+			consents,
+			marketing,
+			notification_preferences: notifications,
+			addresses,
+			favorites,
+			reviews,
+			orders,
+		};
+	},
+
 	// ─── Platform stats (public, real counts) ───────────────────────
 	// Counts only. get_platform_stats() is now service_role-only because it is a
 	// SECURITY DEFINER function; public surfaces use the count-only variant that
