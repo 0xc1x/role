@@ -34,11 +34,13 @@ const REQUEST_TIMEOUT_MS = 15_000;
 /**
  * Cliente HTTP del panel — EXCEPCIÓN CONSCIENTE a ADR-0002.
  *
- * El móvil consume Supabase directo (RLS es la frontera de datos), pero
- * ADMINISTRAR QUIÉN OPERA necesita reglas de negocio que viven en el API (el
- * tope del plan, el alcance del gerente) y que desde el cliente no se pueden
- * replicar sin mentir. La excepción está acotada a la sección de equipo del
- * panel (ADR-0013 §A.1): no se generaliza a otras consultas.
+ * El móvil consume Supabase directo (RLS es la frontera de datos), pero tres
+ * operaciones necesitan reglas que viven en el API y no se pueden replicar en
+ * el cliente sin mentir: el panel de equipo (tope del plan, alcance del
+ * gerente — ADR-0013 §A.1), la baja de cuenta (guardas de service_role para no
+ * destruir órdenes o negocios ajenos) y la revocación de marketing (el servidor
+ * estampa `unsubscribed_at` y conserva la primera baja). Ver ADR-0002, donde
+ * las excepciones están enumeradas: NO se generalizan a otras consultas.
  *
  * El token sale de la sesión de supabase-js, que ya refresca solo. Este
  * cliente NO reintenta ni refresca: reintentar con el mismo token vencido

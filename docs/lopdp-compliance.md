@@ -44,10 +44,10 @@ encargados (art. 68.9), no hacer la evaluación de impacto cuando toca
 | --- | --- | --- |
 | H-01 identidad del responsable | ❌ abierto — decisión de negocio | `app_config` sigue con placeholders |
 | H-02 plazos y citas del copy | ✅ cerrado | landing + móvil, con tests |
-| H-03 portabilidad y baja en móvil | ✅ cerrado | `/profile/export-data`; `DELETE /auth/account` desde Ajustes |
+| H-03 portabilidad y baja en móvil | ⚠️ parcial | `/profile/export-data`; `DELETE /auth/account` desde Ajustes. Falta la bitácora de solicitudes del RGLOPDP art. 15 (ver ruling abajo) |
 | H-04 interés legítimo | ⚠️ borrador | `docs/lopdp-legitimate-interest.md` — pendiente de aprobación |
 | H-05 runbook de brechas | ✅ documento; ⚠️ dueños por nombrar | `docs/breach-notification.md` |
-| H-06 retención | ⚠️ copy honesto; ❌ sin job de purga | ver el ruling en la sección 7 |
+| H-06 retención | ⚠️ copy honesto; ❌ sin job de purga | ver ruling en §1.1 y en el pre-flight del ledger |
 | H-07 transferencias | ⚠️ inventario; ❌ mecanismo externo | `docs/lopdp-transfers.md` |
 | H-08 promesa de categorías | ✅ cerrado | copy móvil corregido |
 | H-09 DPD | ⚠️ evaluación sin decidir | `docs/lopdp-dpd-assessment.md` |
@@ -55,6 +55,15 @@ encargados (art. 68.9), no hacer la evaluación de impacto cuando toca
 | H-11 revocación de marketing | ✅ cerrado | toggle en Ajustes con `unsubscribed_at` |
 | H-12 menores | ❌ abierto | sin control de edad |
 | H-13/H-14 contratos y EIPD | ❌ externos | sin evidencia en repo |
+
+> **Ruling (H-03, bitácora):** el RGLOPDP art. 15 exige registrar toda
+> solicitud de derechos y la atención dada. No se crea una tabla ni una
+> migración en esta rama: eso sería un cambio de esquema en producción sin la
+> aprobación del operador. La baja y la exportación ya son autocatalogadas en la
+> app, pero la constancia centralizada queda como **control operativo
+> pendiente** (bitácora del buzón `privacidad@role.ec` o registro en SISPDP).
+> Costo: una fiscalización podría pedir el registro y no haberlo. Por eso H-03
+> baja a parcial.
 
 ## 2. Fuentes primarias
 

@@ -6,6 +6,7 @@ import type {
 } from "@0xc1x/role-commons";
 import * as SecureStore from "expo-secure-store";
 
+import { api } from "@/src/core/api/client";
 import { supabase } from "@/src/core/supabase/client";
 import { toAppError } from "@/src/core/error/mapper";
 import { Errors } from "@/src/core/error/app-error";
@@ -157,20 +158,20 @@ export const profileRepository = {
 		};
 	},
 
+	/**
+	 * La baja de marketing pasa por el API (segunda excepción acotada a
+	 * ADR-0002): el servidor estampa `unsubscribed_at` y conserva la PRIMERA
+	 * revocación en reintentos. Un `upsert` del cliente sobrescribiría esa
+	 * prueba con el reloj del dispositivo — exactamente lo que el repositorio
+	 * del API evita (`apps/api/src/modules/me/me.repository.ts`).
+	 */
 	async setMarketingSubscribed(
-		userId: string,
+		_userId: string,
 		isSubscribed: boolean,
 	): Promise<void> {
-		const { error } = await supabase.from("marketing_preferences").upsert(
-			{
-				user_id: userId,
-				is_subscribed: isSubscribed,
-				unsubscribed_at: isSubscribed ? null : new Date().toISOString(),
-				source: "app",
-			},
-			{ onConflict: "user_id" },
-		);
-		if (error) throw toAppError(error, "Error al guardar preferencias");
+		await api.patch<void>("/me/marketing-preferences", {
+			is_subscribed: isSubscribed,
+		});
 	},
 
 	// ─── Consumer notification preferences ────────────────────────────

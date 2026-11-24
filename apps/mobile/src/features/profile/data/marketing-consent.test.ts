@@ -16,6 +16,9 @@ mock.module("expo-secure-store", () => ({
 	deleteItemAsync: async () => undefined,
 }));
 
+const patchMock = jest.fn(async (_path: string, _body: unknown) => undefined);
+mock.module("@/src/core/api/client", () => ({ api: { patch: patchMock } }));
+
 const { profileRepository } = await import("./repository");
 
 function chainReturning(row: Record<string, unknown> | null) {
@@ -28,7 +31,10 @@ function chainReturning(row: Record<string, unknown> | null) {
 }
 
 describe("prueba de la revocación de marketing", () => {
-	beforeEach(() => fromMock.mockClear());
+	beforeEach(() => {
+		fromMock.mockClear();
+		patchMock.mockClear();
+	});
 
 	test("lee unsubscribed_at junto al estado de suscripción", async () => {
 		fromMock.mockReturnValue(
@@ -54,24 +60,24 @@ describe("prueba de la revocación de marketing", () => {
 		expect(prefs).toEqual({ is_subscribed: true, unsubscribed_at: null });
 	});
 
-	test("dar de baja estampa la fecha y la fuente, y resuscribir la limpia", async () => {
-		const chain = chainReturning(null);
-		const upsert = jest.fn(
-			async (_payload: Record<string, unknown>) => ({ error: null }),
-		);
-		chain.upsert = upsert;
-		fromMock.mockReturnValue(chain);
-
+	test("la revocación la decide el servidor, no el reloj del dispositivo", async () => {
 		await profileRepository.setMarketingSubscribed("user-1", false);
 
-		const payload = upsert.mock.calls[0]?.[0];
-		expect(payload?.user_id).toBe("user-1");
-		expect(payload?.is_subscribed).toBe(false);
-		expect(payload?.source).toBe("app");
-		expect(typeof payload?.unsubscribed_at).toBe("string");
+		expect(patchMock).toHaveBeenCalledTimes(1);
+		const [path, body] = patchMock.mock.calls[0] ?? [];
+		expect(path).toBe("/me/marketing-preferences");
+		expect(body).toEqual({ is_subscribed: false });
+		// El API deriva unsubscribed_at y conserva la PRIMERA baja en reintentos;
+		// si el cliente enviara la fecha, un reintento podría borrar la prueba.
+		expect(body).not.toHaveProperty("unsubscribed_at");
+		expect(body).not.toHaveProperty("source");
+	});
 
+	test("resuscribirse también pasa por el API sin fecha del cliente", async () => {
 		await profileRepository.setMarketingSubscribed("user-1", true);
-		const resubscribe = upsert.mock.calls[1]?.[0];
-		expect(resubscribe?.unsubscribed_at).toBeNull();
+
+		expect(patchMock).toHaveBeenCalledWith("/me/marketing-preferences", {
+			is_subscribed: true,
+		});
 	});
 });
