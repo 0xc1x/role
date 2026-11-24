@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import { Moon, Smartphone, Sun, type LucideIcon } from "lucide-react-native";
 import Slider from "@react-native-community/slider";
+import { toast } from "sonner-native";
 
 import { strings } from "@/src/core/i18n/strings";
 import {
@@ -17,9 +18,12 @@ import { useAuthStore } from "@/src/features/auth/store";
 import { authRepository } from "@/src/features/auth/data/repository";
 import { useTheme, type ThemeMode } from "@/src/core/theme";
 import {
+	useMarketingPreferences,
 	usePreferences,
+	useUpdateMarketingPreferences,
 	useUpdatePreferences,
 } from "@/src/features/profile/hooks";
+import { MarketingConsentRow } from "@/src/features/profile/components/MarketingConsentRow";
 import { spacing, radii } from "@/src/core/theme/spacing";
 import { withAlpha } from "@/src/core/theme/alpha";
 import {
@@ -57,6 +61,8 @@ export default function SettingsScreen() {
 	const userId = profile?.id ?? "";
 	const { data: prefs, isLoading: prefsLoading } = usePreferences(userId);
 	const updatePrefs = useUpdatePreferences(userId);
+	const { data: marketingPrefs } = useMarketingPreferences(userId);
+	const updateMarketing = useUpdateMarketingPreferences(userId);
 	const [radius, setRadius] = useState(5);
 	const [analyticsConsent, setAnalyticsConsentState] = useState(false);
 	const [analyticsSaving, setAnalyticsSaving] = useState(false);
@@ -188,6 +194,18 @@ export default function SettingsScreen() {
 						/>
 					</CardContent>
 				</Card>
+
+				<SectionTitle>{strings.settings.marketingLabel}</SectionTitle>
+				<MarketingConsentRow
+					subscribed={marketingPrefs?.is_subscribed ?? true}
+					unsubscribedAt={marketingPrefs?.unsubscribed_at ?? null}
+					saving={updateMarketing.isPending}
+					onToggle={(value) =>
+						updateMarketing.mutate(value, {
+							onError: () => toast.error(strings.common.error),
+						})
+					}
+				/>
 			</View>
 		</Screen>
 	);

@@ -141,14 +141,20 @@ export const profileRepository = {
 	// ─── Marketing preferences ────────────────────────────────────────
 	async getMarketingPreferences(userId: string): Promise<{
 		is_subscribed: boolean;
+		unsubscribed_at: string | null;
 	}> {
 		const { data, error } = await supabase
 			.from("marketing_preferences")
-			.select("is_subscribed")
+			.select("is_subscribed, unsubscribed_at")
 			.eq("user_id", userId)
 			.maybeSingle();
 		if (error) throw toAppError(error, "Error al cargar preferencias");
-		return { is_subscribed: data?.is_subscribed ?? true };
+		return {
+			is_subscribed: data?.is_subscribed ?? true,
+			// La fecha de baja es la constancia de que el derecho se ejerció:
+			// sin ella la revocación no se puede demostrar (LOPDP art. 8).
+			unsubscribed_at: (data?.unsubscribed_at as string | null) ?? null,
+		};
 	},
 
 	async setMarketingSubscribed(

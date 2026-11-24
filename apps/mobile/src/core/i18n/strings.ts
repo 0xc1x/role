@@ -581,6 +581,17 @@ export const strings = {
 		marketingLabel: "Novedades y anuncios",
 		marketingHint:
 			"Recibe noticias y promociones de Rolé. Puedes darte de baja cuando quieras.",
+		marketingUnsubscribedAt: "Dada de baja el {date}",
+		exportMyData: "Descargar mis datos",
+		exportMyDataHint: "Recibe una copia de tus datos en formato JSON.",
+		deleteAccount: "Eliminar mi cuenta",
+		deleteAccountHint:
+			"Suprime o anonimiza tus datos. Las reservas y balances se conservan anonimizados por obligaciones contables.",
+		deleteAccountTitle: "¿Eliminar tu cuenta?",
+		deleteAccountMessage:
+			"No se puede deshacer. Si tienes un negocio activo, transfiérenlo antes.",
+		deleteAccountConfirm: "Eliminar",
+		deleteAccountCancel: "Cancelar",
 		km: "km",
 	},
 	notificationsSettings: {
