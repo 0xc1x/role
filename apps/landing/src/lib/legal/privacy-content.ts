@@ -27,7 +27,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
 	},
 	{
 		title: "Datos que recopilamos",
-		body: "Automáticos: IP anonimizada, tipo de navegador/SO, páginas vistas, duración, fecha/hora y referer. Voluntarios: nombre, correo, teléfono, ubicación aproximada, preferencias, datos de reserva (oferta, comercio, horario de recogida) y mensajes de contacto. No solicitamos datos sensibles salvo que tú los aportes.",
+		body: "En la web: IP anonimizada, tipo de navegador/SO, páginas vistas, duración, fecha/hora y referer. En la app: identificador de dispositivo para notificaciones y, solo si aceptas analítica, informes de errores. Voluntarios: nombre, correo, teléfono, ubicación aproximada, preferencias, datos de reserva (oferta, comercio, horario de recogida) y mensajes de contacto. No solicitamos datos sensibles salvo que tú los aportes.",
 	},
 	{
 		title: "Finalidades",
@@ -35,23 +35,23 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
 	},
 	{
 		title: "Base legal",
-		body: "Ejecución del contrato (reserva), consentimiento (marketing/cookies no esenciales), interés legítimo (mejora y seguridad) y cumplimiento legal. Puedes retirar el consentimiento en cualquier momento sin afectar tratamientos previos.",
+		body: "Ejecución del contrato (reserva), consentimiento (marketing/cookies no esenciales), interés legítimo documentado (seguridad y prevención de fraude) y cumplimiento legal. Puedes retirar el consentimiento en cualquier momento sin afectar tratamientos previos.",
 	},
 	{
 		title: "Conservación",
-		body: "Navegación y logs: hasta 12 meses. Datos de cuenta y reservas: mientras mantengas la cuenta y 24 meses tras la baja, salvo obligación legal mayor. Contacto: hasta revocar consentimiento.",
+		body: "No guardamos logs de navegación propios: los registros de los proveedores siguen su política. Cuenta, perfil y preferencias: mientras mantengas la cuenta. Al darte de baja se suprimen o anonimizan de inmediato; reservas e importes se conservan anonimizados por obligaciones contables, con 24 meses como plazo máximo declarado. Los device tokens inactivos se limpian semanalmente. Mensajes de contacto: hasta revocar consentimiento.",
 	},
 	{
 		title: "Destinatarios y transferencias",
-		body: "Compartimos lo mínimo necesario con: comercios (para tu reserva), y encargados técnicos: Supabase (base de datos), Vercel (hosting), Sentry (observabilidad), Firebase/Google (push y mapas). Algunos servidores están en EE. UU./UE; aplicamos cláusulas tipo u otras garantías adecuadas y DPAs vigentes.",
+		body: "Compartimos lo mínimo necesario con: comercios (para tu reserva), y encargados técnicos: Supabase (base de datos), Vercel (hosting), Sentry (observabilidad), Firebase/Google (push y mapas). Algunos servidores están en EE. UU./UE. Para conocer las garantías aplicables a esas transferencias, escribe a {contactEmail}.",
 	},
 	{
 		title: "Tus derechos",
-		body: "Acceso, rectificación, supresión, oposición, portabilidad, limitación y a no ser objeto de decisiones automatizadas. Ejerce escribiendo a {contactEmail} con cédula, derecho solicitado y medio de respuesta. Respondemos en máximo 15 días (Art. 26 Reglamento LOPDP); puedes reclamar ante la SPDP si no estás conforme.",
+		body: "Acceso, rectificación, supresión, oposición, portabilidad, limitación y a no ser objeto de decisiones automatizadas. En Ajustes de la app puedes rectificar tus datos, revocar consentimientos, exportar tus datos en JSON y solicitar la baja de tu cuenta. Para cualquier otra solicitud escribe a {contactEmail} con cédula, derecho solicitado y medio de respuesta. Respondemos en máximo 15 días (LOPDP arts. 13–16) o 10 días si es petición directa (art. 62 LOPDP); puedes reclamar ante la SPDP si no estás conforme.",
 	},
 	{
 		title: "Seguridad",
-		body: "Usamos HTTPS, controles de acceso y políticas de datos para proteger la cuenta y las reservas. También podemos mejorar medidas técnicas y de seguridad conforme cambia el servicio.",
+		body: "Usamos HTTPS, controles de acceso, RLS y políticas de datos para proteger la cuenta y las reservas. Ante una brecha con riesgo notificamos a la SPDP y a ARCOTEL en hasta 5 días y al titular en hasta 3 días. También podemos mejorar medidas técnicas y de seguridad conforme cambia el servicio.",
 	},
 	{
 		title: "Cookies",

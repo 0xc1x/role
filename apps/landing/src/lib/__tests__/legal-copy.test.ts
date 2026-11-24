@@ -25,8 +25,37 @@ describe("legal copy accuracy", () => {
 		expect(privacyCopy).not.toContain("+52");
 		expect(privacyCopy).toContain("{controllerIdentity}");
 		expect(termsCopy).toContain("{controllerIdentity}");
-		expect(privacyCopy).not.toContain("eliminar o exportar");
-		expect(helpSource).not.toContain("eliminar tu cuenta");
+	});
+
+	test("publishes the ARCO deadlines and the real self-service actions", () => {
+		const privacyCopy = PRIVACY_SECTIONS.map((section) => section.body).join(
+			" ",
+		);
+
+		expect(privacyCopy).toContain("exportar tus datos");
+		expect(privacyCopy).toContain("baja de tu cuenta");
+		expect(privacyCopy).toContain("arts. 13–16");
+		expect(privacyCopy).toContain("art. 62");
+		expect(privacyCopy).not.toContain("Art. 26 Reglamento");
+		expect(helpSource).toContain("exportar tus datos");
+	});
+
+	test("describes the retention that is actually applied", () => {
+		const retention = PRIVACY_SECTIONS.find(
+			(section) => section.title === "Conservación",
+		)?.body;
+
+		expect(retention).toContain("anonimizan");
+		expect(retention).toContain("device tokens");
+	});
+
+	test("does not claim transfer safeguards that are not evidenced", () => {
+		const transfers = PRIVACY_SECTIONS.find(
+			(section) => section.title === "Destinatarios y transferencias",
+		)?.body;
+
+		expect(transfers).not.toContain("DPAs vigentes");
+		expect(transfers).toContain("{contactEmail}");
 	});
 
 	test("describes the actual accept/reject consent behavior", () => {

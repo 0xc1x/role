@@ -2009,7 +2009,7 @@ export const strings = {
 			{
 				title: "3. Datos que recopilamos",
 				content:
-					"Automáticos: IP anonimizada, navegador/SO, páginas vistas, duración, fecha/hora y referer. Voluntarios: nombre, correo, teléfono, ubicación aproximada, preferencias y datos de reserva (oferta, comercio, horario).",
+					"En la web: IP anonimizada, navegador/SO, páginas vistas, duración, fecha/hora y referer. En la app: identificador de dispositivo para notificaciones y, solo si aceptas analítica, informes de errores. Voluntarios: nombre, correo, teléfono, ubicación aproximada, preferencias y datos de reserva (oferta, comercio, horario).",
 			},
 			{
 				title: "4. Finalidades",
@@ -2019,32 +2019,32 @@ export const strings = {
 			{
 				title: "5. Base legal",
 				content:
-					"Ejecución del contrato (reserva), consentimiento (marketing/cookies no esenciales), interés legítimo (mejora y seguridad) y cumplimiento legal. Puedes retirar el consentimiento sin afectar tratamientos previos.",
+					"Ejecución del contrato (reserva), consentimiento (marketing/cookies no esenciales), interés legítimo documentado (seguridad y prevención de fraude) y cumplimiento legal. Puedes retirar el consentimiento sin afectar tratamientos previos.",
 			},
 			{
 				title: "6. Conservación",
 				content:
-					"Navegación/logs: hasta 12 meses. Cuenta y reservas: mientras mantengas la cuenta y 24 meses tras la baja, salvo obligación legal mayor. Contacto: hasta revocar consentimiento.",
+					"No guardamos logs de navegación propios: los registros de los proveedores siguen su política. Cuenta, perfil y preferencias: mientras mantengas la cuenta. Al darte de baja se suprimen o anonimizan de inmediato; reservas e importes se conservan anonimizados por obligaciones contables, con 24 meses como plazo máximo declarado. Los device tokens inactivos se limpian semanalmente. Contacto: hasta revocar consentimiento.",
 			},
 			{
 				title: "7. Destinatarios y transferencias",
 				content:
-					"Compartimos lo mínimo con comercios (tu reserva) y encargados técnicos: Supabase (BD), Vercel (hosting), Sentry (observabilidad), Firebase/Google (push y mapas). Algunos servidores están en EE. UU./UE con cláusulas tipo y DPAs vigentes.",
+					"Compartimos lo mínimo con comercios (tu reserva) y encargados técnicos: Supabase (BD), Vercel (hosting), Sentry (observabilidad), Firebase/Google (push y mapas). Algunos servidores están en EE. UU./UE. Para conocer las garantías aplicables a esas transferencias, escribe a {contactEmail}.",
 			},
 			{
 				title: "8. Tus derechos",
 				content:
-					"Acceso, rectificación, supresión, oposición, portabilidad, limitación y a no ser objeto de decisiones automatizadas. Ejerce en {contactEmail} con cédula, derecho y medio de respuesta. Respondemos en máximo 15 días (Art. 26 Reglamento LOPDP); puedes reclamar ante la SPDP.",
+					"Acceso, rectificación, supresión, oposición, portabilidad, limitación y a no ser objeto de decisiones automatizadas. En Ajustes puedes rectificar tus datos, revocar consentimientos, exportar tus datos en JSON y solicitar la baja de tu cuenta. Para cualquier otra solicitud escribe a {contactEmail} con cédula, derecho y medio de respuesta. Respondemos en máximo 15 días (LOPDP arts. 13–16) o 10 días si es petición directa (art. 62 LOPDP); puedes reclamar ante la SPDP.",
 			},
 			{
 				title: "9. Seguridad",
 				content:
-					"Cifrado SSL/HTTPS, control de accesos, registro de actividad, backups y actualizaciones. Ante brecha notificamos a la SPDP en máximo 5 días y a ti en 2 días si hay riesgo significativo.",
+					"Cifrado SSL/HTTPS, control de accesos, RLS, backups y actualizaciones. Ante una brecha con riesgo notificamos a la SPDP y a ARCOTEL en hasta 5 días y a ti en hasta 3 días; si un encargado la detecta, nos avisa en 2 días.",
 			},
 			{
 				title: "10. Cookies",
 				content:
-					"Usamos cookies técnicas (necesarias), de análisis y de terceros (Google Maps, Sentry). Verás banner para aceptar, rechazar o configurar por categoría (Art. 8 LOPDP). Las no esenciales no se cargan hasta tu consentimiento.",
+					"Usamos almacenamiento técnico y fuentes de terceros (Google Maps, Sentry). En la web puedes aceptar o rechazar las fuentes no esenciales; no hay panel de configuración por categorías en esta versión. En la app puedes revocar la analítica desde Ajustes.",
 			},
 			{
 				title: "11. Cambios y contacto",

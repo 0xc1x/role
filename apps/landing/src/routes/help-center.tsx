@@ -85,7 +85,7 @@ const CATEGORIES = [
 			},
 			{
 				q: "¿Cómo gestiono mis datos?",
-				a: "Desde tu perfil en la app puedes actualizar tu información y gestionar preferencias de notificaciones. Para solicitar acceso, corrección, portabilidad o supresión de datos, escribe al canal de privacidad indicado en nuestra política.",
+				a: "Desde Ajustes en la app puedes actualizar tu información, gestionar preferencias, revocar consentimientos, exportar tus datos en JSON y solicitar la baja de tu cuenta. Para cualquier otra solicitud de acceso, corrección u oposición, escribe al canal de privacidad indicado en nuestra política.",
 			},
 		],
 	},
