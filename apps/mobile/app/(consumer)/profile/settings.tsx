@@ -5,6 +5,8 @@ import { Moon, Smartphone, Sun, type LucideIcon } from "lucide-react-native";
 import Slider from "@react-native-community/slider";
 import { toast } from "sonner-native";
 
+import { supabase } from "@/src/core/supabase/client";
+
 import { strings } from "@/src/core/i18n/strings";
 import {
 	AppText,
@@ -24,6 +26,7 @@ import {
 	useUpdatePreferences,
 } from "@/src/features/profile/hooks";
 import { MarketingConsentRow } from "@/src/features/profile/components/MarketingConsentRow";
+import { DeleteAccountCard } from "@/src/features/profile/components/DeleteAccountCard";
 import { spacing, radii } from "@/src/core/theme/spacing";
 import { withAlpha } from "@/src/core/theme/alpha";
 import {
@@ -66,6 +69,7 @@ export default function SettingsScreen() {
 	const [radius, setRadius] = useState(5);
 	const [analyticsConsent, setAnalyticsConsentState] = useState(false);
 	const [analyticsSaving, setAnalyticsSaving] = useState(false);
+	const [deleting, setDeleting] = useState(false);
 
 	// Sync radius from persisted preferences.
 	useEffect(() => {
@@ -97,6 +101,21 @@ export default function SettingsScreen() {
 			setAnalyticsConsentState(previous);
 		} finally {
 			setAnalyticsSaving(false);
+		}
+	};
+
+	const deleteAccount = async () => {
+		setDeleting(true);
+		try {
+			await authRepository.deleteAccount();
+			await supabase.auth.signOut();
+			useAuthStore.getState().clear();
+			toast.success(strings.settings.deleteAccountSuccess);
+			router.replace("/login");
+		} catch {
+			toast.error(strings.common.error);
+		} finally {
+			setDeleting(false);
 		}
 	};
 
@@ -206,6 +225,9 @@ export default function SettingsScreen() {
 						})
 					}
 				/>
+
+				<SectionTitle>{strings.settings.about}</SectionTitle>
+				<DeleteAccountCard busy={deleting} onConfirm={deleteAccount} />
 			</View>
 		</Screen>
 	);

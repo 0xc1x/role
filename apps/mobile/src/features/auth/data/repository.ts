@@ -1,3 +1,4 @@
+import { api } from "@/src/core/api/client";
 import { supabase } from "@/src/core/supabase/client";
 import { env } from "@/src/core/config/env";
 import { AppError, Errors, type ErrorKind } from "@/src/core/error/app-error";
@@ -155,6 +156,16 @@ export const authRepository = {
 	async updateEmail(email: string): Promise<void> {
 		const { error } = await supabase.auth.updateUser({ email });
 		if (error) throw mapAuthError(error);
+	},
+
+	/**
+	 * Baja de cuenta (LOPDP art. 15). EXCEPCIÓN acotada a ADR-0002: el móvil
+	 * NO delega en el API el marketplace, pero la baja sí necesita las guardas
+	 * de service_role que protegen órdenes, reseñas y negocios de terceros.
+	 * No se envía userId: el API toma el subject del token.
+	 */
+	async deleteAccount(): Promise<void> {
+		await api.delete<void>("/auth/account");
 	},
 
 	async fetchAnalyticsConsent(userId: string): Promise<boolean> {

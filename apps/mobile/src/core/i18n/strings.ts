@@ -592,6 +592,7 @@ export const strings = {
 			"No se puede deshacer. Si tienes un negocio activo, transfiérenlo antes.",
 		deleteAccountConfirm: "Eliminar",
 		deleteAccountCancel: "Cancelar",
+		deleteAccountSuccess: "Tu cuenta se eliminó.",
 		km: "km",
 	},
 	notificationsSettings: {
