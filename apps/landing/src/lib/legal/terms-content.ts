@@ -43,7 +43,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
 	},
 	{
 		title: "Contenido de la comunidad: tolerancia cero",
-		body: "Reseñas, fotos y mensajes que publicas son tu responsabilidad. Está prohibido el contenido ilegal, violento, discriminatorio, sexual, que infrinja derechos de terceros o que suplante a otra persona. Aplicamos tolerancia cero: retiramos el contenido, limitamos o bloqueamos al autor y conservamos el reporte. Puedes reportar cualquier contenido desde la propia app. Contacto: {contactEmail}.",
+		body: "Reseñas, fotos y mensajes que publicas son tu responsabilidad. Está prohibido el contenido ilegal, violento, discriminatorio, sexual, que infrinja derechos de terceros o que suplante a otra persona. Aplicamos tolerancia cero: retiramos el contenido, limitamos la cuenta del autor y conservamos el reporte para que el equipo de moderación decida la acción que corresponda. Puedes reportar cualquier contenido desde la propia app. Contacto: {contactEmail}.",
 	},
 	{
 		title: "Cambios, ley y contacto",

@@ -35,7 +35,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
 	},
 	{
 		title: "Base legal",
-		body: "Ejecución del contrato (reserva), consentimiento (marketing/cookies no esenciales), interés legítimo documentado (seguridad y prevención de fraude) y cumplimiento legal. Puedes retirar el consentimiento en cualquier momento sin afectar tratamientos previos.",
+		body: "Ejecución del contrato (reserva), consentimiento (marketing/cookies no esenciales), cumplimiento legal y medidas de seguridad del servicio (LOPDP art. 37). Puedes retirar el consentimiento en cualquier momento sin afectar tratamientos previos.",
 	},
 	{
 		title: "Conservación",

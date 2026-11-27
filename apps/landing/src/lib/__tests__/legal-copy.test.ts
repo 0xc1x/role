@@ -41,6 +41,7 @@ describe("legal copy accuracy", () => {
 		expect(privacyCopy).toContain("arts. 13–16");
 		expect(privacyCopy).toContain("art. 62");
 		expect(privacyCopy).not.toContain("Art. 26 Reglamento");
+		expect(privacyCopy).not.toContain("interés legítimo");
 		expect(helpSource).toContain("exportar tus datos");
 	});
 
@@ -57,8 +58,11 @@ describe("legal copy accuracy", () => {
 		const termsCopy = TERMS_SECTIONS.map((section) => section.body).join(" ");
 		expect(termsCopy).toContain("tolerancia cero");
 		expect(termsCopy).toContain("reportar");
+		expect(termsCopy).not.toContain("bloqueamos al autor");
 		expect(deletionRouteSource).toContain("createFileRoute(\"/account-deletion\")");
 		expect(deletionRouteSource).toContain("mailto:");
+		expect(deletionRouteSource).toContain("10 días");
+		expect(deletionRouteSource).not.toContain("15 días");
 	});
 
 	test("does not claim transfer safeguards that are not evidenced", () => {

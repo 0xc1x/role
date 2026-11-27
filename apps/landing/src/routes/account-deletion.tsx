@@ -59,7 +59,8 @@ function AccountDeletionPage() {
 							{email}
 						</a>{" "}
 						con el correo de tu cuenta y la frase «Solicitud de baja de cuenta».
-						Respondemos en un máximo de 15 días según la LOPDP ecuatoriana.
+						Respondemos en un máximo de 10 días cuando la solicitud se hace
+						directamente al responsable (art. 62 de la LOPDP ecuatoriana).
 					</p>
 				</section>
 			</main>

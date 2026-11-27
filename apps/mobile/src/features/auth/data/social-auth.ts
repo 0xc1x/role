@@ -19,8 +19,6 @@
 export const NATIVE_OAUTH_REDIRECT_URL = "role://callback";
 export const UNIVERSAL_OAUTH_REDIRECT_URL = "https://role.ec/oauth/callback";
 
-const ALLOWED_REDIRECTS = [NATIVE_OAUTH_REDIRECT_URL, UNIVERSAL_OAUTH_REDIRECT_URL];
-
 function targetOf(url: string): string | null {
 	try {
 		const parsed = new URL(url);
@@ -29,6 +27,12 @@ function targetOf(url: string): string | null {
 		return null;
 	}
 }
+
+const ALLOWED_TARGETS = new Set(
+	[NATIVE_OAUTH_REDIRECT_URL, UNIVERSAL_OAUTH_REDIRECT_URL]
+		.map(targetOf)
+		.filter((target): target is string => target !== null),
+);
 
 /**
  * Extracts the PKCE `code` Supabase appends to the return URL, ONLY when the
@@ -40,9 +44,7 @@ export function extractOAuthCode(url: string): string | null {
 	try {
 		const parsed = new URL(url);
 		const target = targetOf(url);
-		if (!target || !ALLOWED_REDIRECTS.some((allowed) => targetOf(allowed) === target)) {
-			return null;
-		}
+		if (!target || !ALLOWED_TARGETS.has(target)) return null;
 		const code = parsed.searchParams.get("code");
 		if (!code || !/^[A-Za-z0-9._~-]{6,512}$/.test(code)) return null;
 		return code;

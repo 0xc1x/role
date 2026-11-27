@@ -61,7 +61,7 @@ describe("prueba de la revocación de marketing", () => {
 	});
 
 	test("la revocación la decide el servidor, no el reloj del dispositivo", async () => {
-		await profileRepository.setMarketingSubscribed("user-1", false);
+		await profileRepository.setMarketingSubscribed(false);
 
 		expect(patchMock).toHaveBeenCalledTimes(1);
 		const [path, body] = patchMock.mock.calls[0] ?? [];
@@ -74,7 +74,7 @@ describe("prueba de la revocación de marketing", () => {
 	});
 
 	test("resuscribirse también pasa por el API sin fecha del cliente", async () => {
-		await profileRepository.setMarketingSubscribed("user-1", true);
+		await profileRepository.setMarketingSubscribed(true);
 
 		expect(patchMock).toHaveBeenCalledWith("/me/marketing-preferences", {
 			is_subscribed: true,

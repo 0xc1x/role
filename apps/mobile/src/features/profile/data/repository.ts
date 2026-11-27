@@ -165,10 +165,7 @@ export const profileRepository = {
 	 * prueba con el reloj del dispositivo — exactamente lo que el repositorio
 	 * del API evita (`apps/api/src/modules/me/me.repository.ts`).
 	 */
-	async setMarketingSubscribed(
-		_userId: string,
-		isSubscribed: boolean,
-	): Promise<void> {
+	async setMarketingSubscribed(isSubscribed: boolean): Promise<void> {
 		await api.patch<void>("/me/marketing-preferences", {
 			is_subscribed: isSubscribed,
 		});

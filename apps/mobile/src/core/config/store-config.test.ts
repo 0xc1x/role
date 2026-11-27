@@ -43,8 +43,11 @@ describe("config de publicación", () => {
 		expect(byType.get("NSPrivacyAccessedAPICategoryDiskSpace")).toContain(
 			"E174.1",
 		);
-		expect(byType.get("NSPrivacyAccessedAPICategoryUserDefaults")).toContain(
-			"CA92.1",
+		expect(byType.get("NSPrivacyAccessedAPICategoryUserDefaults")).toEqual(
+			expect.arrayContaining(["CA92.1", "1C8F.1"]),
+		);
+		expect(byType.get("NSPrivacyAccessedAPICategorySystemBootTime")).toContain(
+			"35F9.1",
 		);
 		expect(expo.ios.privacyManifests.NSPrivacyTracking).toBe(false);
 	});

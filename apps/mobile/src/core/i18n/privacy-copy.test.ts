@@ -25,6 +25,12 @@ describe("copy legal de privacidad en móvil", () => {
 		expect(rights).toContain("baja de tu cuenta");
 	});
 
+	test("no invoca interés legítimo sin evaluación aprobada", () => {
+		const legalBasis = section("5. Base legal");
+		expect(legalBasis).not.toContain("interés legítimo");
+		expect(legalBasis).toContain("art. 37");
+	});
+
 	test("anuncia 5 días a la SPDP y 3 al titular ante una brecha", () => {
 		const security = section("9. Seguridad");
 

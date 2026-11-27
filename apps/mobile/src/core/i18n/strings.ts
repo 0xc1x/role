@@ -228,6 +228,12 @@ export const strings = {
 		moreCategories: "+{n} categorías",
 		tipTitle: "Consejo del día",
 		myLocation: "Mi ubicación",
+		locationPermissionTitle: "Ubicación cerca de ti",
+		locationPermissionBody:
+			"Rolé usa tu ubicación solo cuando tocas «Mi ubicación» para mostrarte ofertas cercanas. Puedes seguir usando la app sin conceder el permiso.",
+		locationPermissionContinue: "Continuar",
+		locationPermissionCancel: "Ahora no",
+		locationDenied: "Sin permiso de ubicación. Mostrando el mapa general.",
 		zoomIn: "Acercar",
 		zoomOut: "Alejar",
 		availableOffers: "Ofertas disponibles",
@@ -1989,7 +1995,7 @@ export const strings = {
 			{
 				title: "6. Obligaciones del usuario",
 				content:
-					"Usar la plataforma de forma diligente, respetar horarios, no revender, no crear cuentas duplicadas y no interferir con el servicio. Reseñas, fotos y mensajes son tu responsabilidad: contenido ilegal, violento, discriminatorio o que suplante a otra persona está prohibido con tolerancia cero. Puedes reportarlo desde la app; retiramos el contenido y bloqueamos al autor. El incumplimiento puede implicar suspensión.",
+					"Usar la plataforma de forma diligente, respetar horarios, no revender, no crear cuentas duplicadas y no interferir con el servicio. Reseñas, fotos y mensajes son tu responsabilidad: contenido ilegal, violento, discriminatorio o que suplante a otra persona está prohibido con tolerancia cero. Puedes reportarlo desde la app; retiramos el contenido, limitamos la cuenta del autor y lo escalamos a moderación. El incumplimiento puede implicar suspensión.",
 			},
 			{
 				title: "7. Obligaciones del comercio y exoneración",
@@ -2036,7 +2042,7 @@ export const strings = {
 			{
 				title: "5. Base legal",
 				content:
-					"Ejecución del contrato (reserva), consentimiento (marketing/cookies no esenciales), interés legítimo documentado (seguridad y prevención de fraude) y cumplimiento legal. Puedes retirar el consentimiento sin afectar tratamientos previos.",
+					"Ejecución del contrato (reserva), consentimiento (marketing/cookies no esenciales), cumplimiento legal y medidas de seguridad del servicio (LOPDP art. 37). Puedes retirar el consentimiento sin afectar tratamientos previos.",
 			},
 			{
 				title: "6. Conservación",
