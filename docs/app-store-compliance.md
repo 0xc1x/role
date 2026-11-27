@@ -193,7 +193,38 @@ readiness file.
 6. Solo entonces: `expo prebuild` en copia, build de EAS, guard sobre el
    proyecto nativo generado y verificación en dispositivo.
 
-## 6. No verificado
+## 6. Estado tras la remediación (2026-11-27)
+
+| Hallazgo | Estado | Evidencia |
+| --- | --- | --- |
+| A · purpose string de galería | ✅ cerrado | plugin `expo-image-picker` + `NSPhotoLibraryUsageDescription` en `apps/mobile/app.json`, fijado por `store-config.test.ts` |
+| E · privacy manifest / export compliance | ✅ cerrado en config | `ios.privacyManifests` con los reason codes copiados de los manifests reales de los SDK instalados; `ios.config.usesNonExemptEncryption: false` |
+| F · retorno OAuth | ⚠️ parcial | `extractOAuthCode` valida esquema/host/código; `ios.associatedDomains` y `android.intentFilters` declarados. El redirect activo sigue siendo `role://callback` |
+| G · SIWA | ❌ pendiente externo | el botón nativo estándar y los dominios relay se verifican en Supabase/Apple |
+| H · UGC | ✅ parcial | botón «Reportar reseña» que alimenta el buzón existente, cláusula de tolerancia cero en términos (landing + móvil). Falta el bloqueo de autor: `profiles` no expone el perfil de terceros bajo RLS |
+| D · URL web de baja | ✅ cerrado | `/account-deletion` público, enlazado en el footer, con instrucciones y `mailto:` |
+| Guard `RN-PRIVACY-MANIFEST-MISSING` | ✅ resuelto | el guard ya no lo reporta |
+| Guard `WEB-COOKIE-CONSENT` y compañeros | ⚠️ sin cambio | falsos positivos de artefactos de build/test documentados en §2 |
+
+**Ruling (F):** no cambié el redirect activo a Universal Link porque la
+verificación depende de dos valores externos que no están en el repo (Apple
+Team ID para `apple-app-site-association` y la huella SHA-256 del certificado
+de firma para `assetlinks.json`) y porque Supabase debe allowlistear la nueva
+URL antes de que el login siga funcionando. El cambio se redujo a una constante
+(`UNIVERSAL_OAUTH_REDIRECT_URL`); el validador ya acepta ambos destinos. Costo:
+mientras no se publique la verificación, el esquema propio sigue expuesto a
+secuestro por otra app, mitigado solo por la validación estricta del destino.
+
+**Ruling (H):** no creé tabla ni migración para un sistema de reportes nuevo;
+el reporte entra por el buzón `app_store` existente, que ya tiene moderación y
+registro. Costo: no hay un campo estructurado `reason`, y el bloqueo de autor
+depende del equipo de operación.
+
+Pendientes externos para el submit: demo account + notas de revisión (6
+secciones), privacy labels / Data Safety, allowlist de Supabase y archivos de
+verificación de dominio, DSA trader status, age rating y los deadlines de §4.
+
+## 7. No verificado
 
 - No ejecuté `expo prebuild`, builds de EAS ni la app en dispositivo: el
   `AGENTS.md` lo prohíbe en el flujo de desarrollo y algunos ítems
