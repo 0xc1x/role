@@ -1,24 +1,33 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 
-import { extractOAuthCode, NATIVE_OAUTH_REDIRECT_URL } from "./social-auth";
+import { extractOAuthCode } from "./social-auth";
 
-test("extracts the PKCE code from native and web return URLs", () => {
-	expect(extractOAuthCode(`${NATIVE_OAUTH_REDIRECT_URL}?code=abc123`)).toBe(
-		"abc123",
-	);
-	expect(
-		extractOAuthCode("https://role.app/callback?code=abc123&state=xyz"),
-	).toBe("abc123");
-});
+describe("retorno de OAuth", () => {
+	test("acepta el código del scheme propio y del Universal Link", () => {
+		expect(extractOAuthCode("role://callback?code=abc123_-XYZ")).toBe(
+			"abc123_-XYZ",
+		);
+		expect(
+			extractOAuthCode("https://role.ec/oauth/callback?code=abc123_-XYZ"),
+		).toBe("abc123_-XYZ");
+	});
 
-test("returns null when the code is missing, empty, or the URL is garbage", () => {
-	expect(extractOAuthCode(NATIVE_OAUTH_REDIRECT_URL)).toBeNull();
-	expect(extractOAuthCode(`${NATIVE_OAUTH_REDIRECT_URL}?code=`)).toBeNull();
-	expect(extractOAuthCode("https://role.app/callback?state=xyz")).toBeNull();
-	expect(extractOAuthCode("not a url")).toBeNull();
-	expect(extractOAuthCode("")).toBeNull();
-});
+	test("rechaza un dominio o esquema ajeno aunque traiga código", () => {
+		// Cualquier app puede registrar `role://`: un atacante podría intentar
+		// inyectar el codes aquí si no validamos el destino exacto.
+		expect(extractOAuthCode("role://callback.evil.com?code=abc123")).toBeNull();
+		expect(
+			extractOAuthCode("https://evil.example/oauth/callback?code=abc123"),
+		).toBeNull();
+		expect(
+			extractOAuthCode("https://role.ec.attacker.test/oauth/callback?code=abc123"),
+		).toBeNull();
+	});
 
-test("the native redirect URL is a role-scheme URL on the callback path", () => {
-	expect(NATIVE_OAUTH_REDIRECT_URL).toBe("role://callback");
+	test("rechaza un código ausente, vacío o con caracteres extraños", () => {
+		expect(extractOAuthCode("role://callback")).toBeNull();
+		expect(extractOAuthCode("role://callback?code=")).toBeNull();
+		expect(extractOAuthCode("role://callback?code=a%20b")).toBeNull();
+		expect(extractOAuthCode("not-a-url")).toBeNull();
+	});
 });
