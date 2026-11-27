@@ -94,12 +94,15 @@ async function pickCaptures(): Promise<PickedAsset[]> {
 export function ReportProblemSheet({
 	visible,
 	onClose,
+	initialSummary = "",
 }: {
 	visible: boolean;
 	onClose: () => void;
+	/** Prefill para reportes de contenido: identifica el objeto señalado. */
+	initialSummary?: string;
 }) {
 	const { colors } = useTheme();
-	const [summary, setSummary] = useState("");
+	const [summary, setSummary] = useState(initialSummary);
 	const [description, setDescription] = useState("");
 	const [captures, setCaptures] = useState<Capture[]>([]);
 	const [error, setError] = useState<string | null>(null);

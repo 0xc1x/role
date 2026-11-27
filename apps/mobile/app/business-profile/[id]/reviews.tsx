@@ -33,6 +33,8 @@ import {
 	type ReviewFilter,
 } from "@/src/features/business/domain/business";
 import { ReviewItem } from "@/src/features/business/components/ReviewItem";
+import { ReportProblemSheet } from "@/src/features/bug-report/components/ReportProblemSheet";
+import { reportSummaryForReview } from "@/src/features/bug-report/domain/report-content";
 import { Button } from "@/components/ui/button";
 
 const FILTERS: Array<{ id: ReviewFilter; label: string }> = [
@@ -48,6 +50,8 @@ export default function BusinessReviewsScreen() {
 	}>();
 	const businessId = id ?? "";
 	const [filter, setFilter] = useState<ReviewFilter>("recent");
+	// Reporte in-app de UGC: entra en el buzón existente, sin tabla nueva.
+	const [reportedReviewId, setReportedReviewId] = useState<string | null>(null);
 
 	const { data: profile } = useBusinessProfile(businessId);
 	const offerIdParam =
@@ -86,7 +90,9 @@ export default function BusinessReviewsScreen() {
 		if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
 	}, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 	const renderReviewItem = useCallback(
-		({ item }: { item: BusinessReviewView }) => <ReviewItem review={item} />,
+		({ item }: { item: BusinessReviewView }) => (
+			<ReviewItem review={item} onReport={setReportedReviewId} />
+		),
 		[],
 	);
 
@@ -259,6 +265,11 @@ export default function BusinessReviewsScreen() {
 					/>
 				}
 				renderItem={renderReviewItem}
+			/>
+			<ReportProblemSheet
+				visible={reportedReviewId !== null}
+				initialSummary={reportSummaryForReview(reportedReviewId ?? "")}
+				onClose={() => setReportedReviewId(null)}
 			/>
 		</Screen>
 	);

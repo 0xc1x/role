@@ -341,6 +341,7 @@ export const strings = {
 		noReviews: "Este negocio aún no tiene opiniones.",
 		seeAllReviews: "Ver todas las reseñas ({n})",
 		filterRecent: "Más recientes",
+		reportReview: "Reportar reseña",
 		filterRecommended: "Recomendaciones",
 		reviewsScopeNote: "Los filtros se aplican sobre las reseñas cargadas.",
 		noFilteredReviews: "No hay reseñas que coincidan con este filtro.",
@@ -1988,7 +1989,7 @@ export const strings = {
 			{
 				title: "6. Obligaciones del usuario",
 				content:
-					"Usar la plataforma de forma diligente, respetar horarios, no revender, no crear cuentas duplicadas y no interferir con el servicio. El incumplimiento puede implicar suspensión.",
+					"Usar la plataforma de forma diligente, respetar horarios, no revender, no crear cuentas duplicadas y no interferir con el servicio. Reseñas, fotos y mensajes son tu responsabilidad: contenido ilegal, violento, discriminatorio o que suplante a otra persona está prohibido con tolerancia cero. Puedes reportarlo desde la app; retiramos el contenido y bloqueamos al autor. El incumplimiento puede implicar suspensión.",
 			},
 			{
 				title: "7. Obligaciones del comercio y exoneración",
@@ -2184,6 +2185,7 @@ export const strings = {
 		// son tres superficies de la misma acción y el usuario tiene que
 		// reconocerlas como la misma.
 		title: "Reportar un problema",
+		reportedContentSummary: "Contenido reportado: reseña {id}",
 		summaryLabel: "Resumen",
 		summaryHint: "Una línea: qué estabas haciendo y qué pasó.",
 		descriptionLabel: "Detalles (opcional)",

@@ -1,6 +1,8 @@
 import { Store, User, UtensilsCrossed } from "lucide-react-native";
 import { StyleSheet, View } from "react-native";
 
+import { Button } from "@/components/ui/button";
+
 import { strings } from "@/src/core/i18n/strings";
 import { AppText } from "@/src/core/ui";
 import { radii, spacing } from "@/src/core/theme/spacing";
@@ -9,7 +11,14 @@ import { authorPalette } from "@/src/core/theme/colors";
 import { authorPaletteIndex } from "@/src/core/utils/author-palette";
 import type { BusinessReviewView } from "@/src/features/business/domain/business";
 
-export function ReviewItem({ review }: { review: BusinessReviewView }) {
+export function ReviewItem({
+	review,
+	onReport,
+}: {
+	review: BusinessReviewView;
+	/** Reporte in-app de contenido ( guideline 1.2 ): el buzón del operador. */
+	onReport?: (reviewId: string) => void;
+}) {
 	const { colors, scheme } = useTheme();
 	// El color ES la identidad del autor: `profiles` no tiene policy que deje
 	// leer el perfil de otro consumidor, así que `userName` cae a "Cliente"
@@ -63,6 +72,18 @@ export function ReviewItem({ review }: { review: BusinessReviewView }) {
 						{review.comment}
 					</AppText>
 				) : null}
+				{onReport ? (
+					<View style={styles.reportRow}>
+						<Button
+							variant="ghost"
+							size="sm"
+							onPress={() => onReport(review.id)}
+							accessibilityLabel={strings.businessProfile.reportReview}
+						>
+							{strings.businessProfile.reportReview}
+						</Button>
+					</View>
+				) : null}
 			</View>
 		</View>
 	);
@@ -93,4 +114,5 @@ const styles = StyleSheet.create({
 		marginTop: 2,
 		gap: 4,
 	},
+	reportRow: { alignItems: "flex-start", marginTop: spacing.xs },
 });
