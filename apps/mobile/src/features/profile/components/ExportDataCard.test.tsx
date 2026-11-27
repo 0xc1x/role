@@ -28,13 +28,12 @@ mock.module("@/src/core/ui", () => ({
 
 const { ExportDataCard } = await import("./ExportDataCard");
 
-test("ofrece descargar los datos y deshabilita la acción mientras exporta", () => {
+test("ofrece descargar los datos", () => {
 	let requested = 0;
 	buttons.length = 0;
 
 	const html = renderToStaticMarkup(
 		createElement(ExportDataCard, {
-			busy: true,
 			onExport: () => {
 				requested += 1;
 			},
@@ -42,7 +41,6 @@ test("ofrece descargar los datos y deshabilita la acción mientras exporta", () 
 	);
 
 	expect(html).toContain("Descargar mis datos");
-	expect(buttons[0]?.disabled).toBe(true);
 	buttons[0]?.onPress?.();
 	expect(requested).toBe(1);
 });

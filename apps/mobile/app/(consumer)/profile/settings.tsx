@@ -5,8 +5,6 @@ import { Moon, Smartphone, Sun, type LucideIcon } from "lucide-react-native";
 import Slider from "@react-native-community/slider";
 import { toast } from "sonner-native";
 
-import { supabase } from "@/src/core/supabase/client";
-
 import { strings } from "@/src/core/i18n/strings";
 import {
 	AppText,
@@ -18,6 +16,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthStore } from "@/src/features/auth/store";
 import { authRepository } from "@/src/features/auth/data/repository";
+import { useDeleteAccount } from "@/src/features/auth/hooks";
 import { useTheme, type ThemeMode } from "@/src/core/theme";
 import {
 	useMarketingPreferences,
@@ -70,7 +69,7 @@ export default function SettingsScreen() {
 	const [radius, setRadius] = useState(5);
 	const [analyticsConsent, setAnalyticsConsentState] = useState(false);
 	const [analyticsSaving, setAnalyticsSaving] = useState(false);
-	const [deleting, setDeleting] = useState(false);
+	const deleteAccount = useDeleteAccount();
 
 	// Sync radius from persisted preferences.
 	useEffect(() => {
@@ -102,21 +101,6 @@ export default function SettingsScreen() {
 			setAnalyticsConsentState(previous);
 		} finally {
 			setAnalyticsSaving(false);
-		}
-	};
-
-	const deleteAccount = async () => {
-		setDeleting(true);
-		try {
-			await authRepository.deleteAccount();
-			await supabase.auth.signOut();
-			useAuthStore.getState().clear();
-			toast.success(strings.settings.deleteAccountSuccess);
-			router.replace("/login");
-		} catch {
-			toast.error(strings.common.error);
-		} finally {
-			setDeleting(false);
 		}
 	};
 
@@ -229,12 +213,14 @@ export default function SettingsScreen() {
 
 				<SectionTitle>{strings.settings.exportMyData}</SectionTitle>
 				<ExportDataCard
-					busy={false}
 					onExport={() => router.push("/profile/export-data")}
 				/>
 
 				<SectionTitle>{strings.settings.about}</SectionTitle>
-				<DeleteAccountCard busy={deleting} onConfirm={deleteAccount} />
+				<DeleteAccountCard
+					busy={deleteAccount.isPending}
+					onConfirm={() => deleteAccount.mutateAsync()}
+				/>
 			</View>
 		</Screen>
 	);

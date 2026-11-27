@@ -5,6 +5,10 @@ import {
 	type QueryClient,
 } from "@tanstack/react-query";
 import type { AddressType } from "@0xc1x/role-commons";
+import { useState } from "react";
+import { toast } from "sonner-native";
+
+import { strings } from "@/src/core/i18n/strings";
 
 import { profileRepository } from "@/src/features/profile/data/repository";
 import { authRepository } from "@/src/features/auth/data/repository";
@@ -99,12 +103,27 @@ export function useUpdateMarketingPreferences(userId: string) {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: (isSubscribed: boolean) =>
-			profileRepository.setMarketingSubscribed(userId, isSubscribed),
+			profileRepository.setMarketingSubscribed(isSubscribed),
 		onSuccess: () =>
 			void queryClient.invalidateQueries({
 				queryKey: ["marketingPrefs", userId],
 			}),
 	});
+}
+
+// ─── Portabilidad (LOPDP art. 17) ───────────────────────────────────
+export function useExportMyData(userId: string) {
+	const [json, setJson] = useState<string | null>(null);
+	const mutation = useMutation({
+		mutationFn: () => profileRepository.exportMyData(userId),
+		onSuccess: (payload) => setJson(JSON.stringify(payload, null, 2)),
+		onError: () => toast.error(strings.common.error),
+	});
+	return {
+		json,
+		busy: mutation.isPending,
+		exportData: () => mutation.mutateAsync(),
+	};
 }
 
 // ─── Notification preferences ───────────────────────────────────────

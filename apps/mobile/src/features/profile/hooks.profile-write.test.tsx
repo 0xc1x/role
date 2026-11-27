@@ -54,6 +54,10 @@ mock.module("@/src/features/auth/store", () => ({
 	},
 }));
 
+mock.module("sonner-native", () => ({
+	toast: { success: () => undefined, error: () => undefined },
+}));
+
 const { useSaveProfileWithEmail, useUpdateProfile } = await import("./hooks");
 
 /** Monta el hook en un QueryClient real y dispara la mutación. */
