@@ -12,6 +12,7 @@ const EXPLORE = [
 const LEGAL = [
 	{ label: "Privacidad", href: "/privacy" },
 	{ label: "Términos y condiciones", href: "/terms" },
+	{ label: "Baja de cuenta", href: "/account-deletion" },
 ];
 
 const SOCIAL_FALLBACKS = {

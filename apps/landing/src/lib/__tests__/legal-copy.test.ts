@@ -12,6 +12,10 @@ const helpSource = readFileSync(
 	new URL("../../routes/help-center.tsx", import.meta.url),
 	"utf8",
 );
+const deletionRouteSource = readFileSync(
+	new URL("../../routes/account-deletion.tsx", import.meta.url),
+	"utf8",
+);
 
 describe("legal copy accuracy", () => {
 	test("does not publish fabricated legal identifiers or account actions", () => {
@@ -47,6 +51,14 @@ describe("legal copy accuracy", () => {
 
 		expect(retention).toContain("anonimizan");
 		expect(retention).toContain("device tokens");
+	});
+
+	test("publishes the UGC zero-tolerance rule and the public deletion URL", () => {
+		const termsCopy = TERMS_SECTIONS.map((section) => section.body).join(" ");
+		expect(termsCopy).toContain("tolerancia cero");
+		expect(termsCopy).toContain("reportar");
+		expect(deletionRouteSource).toContain("createFileRoute(\"/account-deletion\")");
+		expect(deletionRouteSource).toContain("mailto:");
 	});
 
 	test("does not claim transfer safeguards that are not evidenced", () => {

@@ -42,6 +42,10 @@ export const TERMS_SECTIONS: LegalSection[] = [
 		body: "Textos, marcas, logos y diseño son de Rolé o licenciados. No puedes copiar, extraer o usar el contenido sin autorización. El uso indebido habilita baja y acciones legales.",
 	},
 	{
+		title: "Contenido de la comunidad: tolerancia cero",
+		body: "Reseñas, fotos y mensajes que publicas son tu responsabilidad. Está prohibido el contenido ilegal, violento, discriminatorio, sexual, que infrinja derechos de terceros o que suplante a otra persona. Aplicamos tolerancia cero: retiramos el contenido, limitamos o bloqueamos al autor y conservamos el reporte. Puedes reportar cualquier contenido desde la propia app. Contacto: {contactEmail}.",
+	},
+	{
 		title: "Cambios, ley y contacto",
 		body: "Podemos actualizar estos términos y notificar cambios relevantes en la app/web. Se rigen por leyes de la República del Ecuador, jurisdicción tribunales de Quito. Contacto legal: {contactEmail}.",
 	},
