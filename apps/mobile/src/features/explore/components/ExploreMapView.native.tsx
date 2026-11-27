@@ -34,6 +34,7 @@ import {
 	type ExploreFilterState,
 } from "@/src/features/explore/exploreTypes";
 import { useCategories } from "@/src/features/hooks";
+import { ensureForegroundLocation } from "@/src/features/explore/location-permission";
 
 const ECUADOR_CENTER = {
 	latitude: -1.8312,
@@ -139,6 +140,7 @@ export function ExploreMapView({
 			});
 			return;
 		}
+		if (!(await ensureForegroundLocation())) return;
 		try {
 			const pos = await Location.getCurrentPositionAsync({
 				accuracy: Location.Accuracy.High,

@@ -44,6 +44,11 @@ plugin({
  */
 
 mockNativeUi();
+// `ReviewItem` abre el buzón de reportes: sin estos mocks el grafo de imports
+// llega a expo-image y bun intenta parsear Flow de react-native.
+mock.module("@/src/features/bug-report/components/ReportProblemSheet", () => ({
+	ReportProblemSheet: () => null,
+}));
 
 /**
  * `src/core/theme/index.tsx` importa `expo-system-ui`, que llega a
