@@ -45,7 +45,7 @@ encargados (art. 68.9), no hacer la evaluación de impacto cuando toca
 | H-01 identidad del responsable | ❌ abierto — decisión de negocio | `app_config` sigue con placeholders |
 | H-02 plazos y citas del copy | ✅ cerrado | landing + móvil, con tests |
 | H-03 portabilidad y baja en móvil | ⚠️ parcial | `/profile/export-data`; `DELETE /auth/account` desde Ajustes. Falta la bitácora de solicitudes del RGLOPDP art. 15 (ver ruling abajo) |
-| H-04 interés legítimo | ⚠️ borrador | `docs/lopdp-legitimate-interest.md` — pendiente de aprobación |
+| H-04 interés legítimo | ⚠️ borrador, pero el copy ya no invoca esa base | `docs/lopdp-legitimate-interest.md` sigue pendiente de aprobación; el aviso habla de seguridad del servicio (art. 37) |
 | H-05 runbook de brechas | ✅ documento; ⚠️ dueños por nombrar | `docs/breach-notification.md` |
 | H-06 retención | ⚠️ copy honesto; ❌ sin job de purga | ver ruling en §1.1 y en el pre-flight del ledger |
 | H-07 transferencias | ⚠️ inventario; ❌ mecanismo externo | `docs/lopdp-transfers.md` |

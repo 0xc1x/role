@@ -198,20 +198,25 @@ readiness file.
 | Hallazgo | Estado | Evidencia |
 | --- | --- | --- |
 | A · purpose string de galería | ✅ cerrado | plugin `expo-image-picker` + `NSPhotoLibraryUsageDescription` en `apps/mobile/app.json`, fijado por `store-config.test.ts` |
-| E · privacy manifest / export compliance | ✅ cerrado en config | `ios.privacyManifests` con los reason codes copiados de los manifests reales de los SDK instalados; `ios.config.usesNonExemptEncryption: false` |
+| E · privacy manifest / export compliance | ✅ cerrado en config | `ios.privacyManifests` con los reason codes de los manifests reales de los SDK instalados, incluidos `1C8F.1` y `35F9.1` del bundle de Google Maps; `ios.config.usesNonExemptEncryption: false` |
 | F · retorno OAuth | ⚠️ parcial | `extractOAuthCode` valida esquema/host/código; `ios.associatedDomains` y `android.intentFilters` declarados. El redirect activo sigue siendo `role://callback` |
 | G · SIWA | ❌ pendiente externo | el botón nativo estándar y los dominios relay se verifican en Supabase/Apple |
-| H · UGC | ✅ parcial | botón «Reportar reseña» que alimenta el buzón existente, cláusula de tolerancia cero en términos (landing + móvil). Falta el bloqueo de autor: `profiles` no expone el perfil de terceros bajo RLS |
-| D · URL web de baja | ✅ cerrado | `/account-deletion` público, enlazado en el footer, con instrucciones y `mailto:` |
+| D · URL web de baja | ⚠️ parcial | `/account-deletion` público, enlazado en el footer, con instrucciones y `mailto:`. Falta declarar la URL en Play Console y probar el re-login en dispositivo; el plazo se corrigió a 10 días (art. 62 LOPDP) |
+| H · UGC | ✅ código cerrado | `ReviewItem` abre su propio sheet (las 4 superficies reportan); tolerancia cero en términos sin prometer bloqueo no implementado. Falta política de RLS para bloquear autores |
+| J · permisos | ✅ código cerrado | `ensureForegroundLocation()` explica antes de pedir y la app sigue funcionando si se rechaza; verificado en dispositivo queda pendiente |
 | Guard `RN-PRIVACY-MANIFEST-MISSING` | ✅ resuelto | el guard ya no lo reporta |
 | Guard `WEB-COOKIE-CONSENT` y compañeros | ⚠️ sin cambio | falsos positivos de artefactos de build/test documentados en §2 |
 
-**Ruling (F):** no cambié el redirect activo a Universal Link porque la
-verificación depende de dos valores externos que no están en el repo (Apple
-Team ID para `apple-app-site-association` y la huella SHA-256 del certificado
-de firma para `assetlinks.json`) y porque Supabase debe allowlistear la nueva
-URL antes de que el login siga funcionando. El cambio se redujo a una constante
-(`UNIVERSAL_OAUTH_REDIRECT_URL`); el validador ya acepta ambos destinos. Costo:
+**Ruling (F, enmendado tras la revisión):** no cambié el redirect activo a
+Universal Link porque la verificación depende de dos valores externos que no
+están en el repo (Apple Team ID para `apple-app-site-association` y la huella
+SHA-256 del certificado de firma para `assetlinks.json`) y porque Supabase debe
+allowlistear la nueva URL antes de que el login siga funcionando. El cambio no
+se limitó a la constante `UNIVERSAL_OAUTH_REDIRECT_URL`: también se declararon
+`ios.associatedDomains` y `android.intentFilters` con `autoVerify` para
+`role.ec`. Esa declaración no publica los archivos de verificación ni cambia
+el destino usado en runtime, así que no rompe el login; el validador ya acepta
+ambos destinos. Costo:
 mientras no se publique la verificación, el esquema propio sigue expuesto a
 secuestro por otra app, mitigado solo por la validación estricta del destino.
 
@@ -219,6 +224,14 @@ secuestro por otra app, mitigado solo por la validación estricta del destino.
 el reporte entra por el buzón `app_store` existente, que ya tiene moderación y
 registro. Costo: no hay un campo estructurado `reason`, y el bloqueo de autor
 depende del equipo de operación.
+
+**Ruling (estándares tras la revisión):** las pantallas ya no llaman repos ni
+Supabase: la baja pasa por `useDeleteAccount()` y la exportación por
+`useExportMyData()`. No reescribo el historial para partir el PR en piezas
+atómicas — eso sería una operación destructiva sobre commits ya creados—; el
+costo es una rama grande. El copy legal duplicado entre `strings.ts` y
+`legal/*-content.ts` se deja sin mover a `commons`: hoy lo protege un test de
+sincronía y un cambio de SSOT no estaba en el alcance.
 
 Pendientes externos para el submit: demo account + notas de revisión (6
 secciones), privacy labels / Data Safety, allowlist de Supabase y archivos de
