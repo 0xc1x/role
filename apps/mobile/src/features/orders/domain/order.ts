@@ -6,8 +6,33 @@ import {
 	type ReserveOfferErrorCode,
 } from "@0xc1x/role-commons";
 import type { BadgeTone } from "@/src/core/ui";
+import { strings } from "@/src/core/i18n/strings";
 
 export type { OrderStatusType };
+
+/**
+ * Ventana REAL de recogida de la oferta, ya proyectada en `OrderDetail`.
+ * Nunca se fabrica con `created_at` ni con `pickup_time` de la orden: si falta
+ * alguno de los extremos, no hay chip que mostrar.
+ */
+export function pickupWindowLabel(
+	start: string | null | undefined,
+	end: string | null | undefined,
+): string | null {
+	if (!start || !end) return null;
+	const hour = (iso: string): string | null => {
+		const date = new Date(iso);
+		if (Number.isNaN(date.getTime())) return null;
+		return date.toLocaleTimeString("es-EC", {
+			hour: "2-digit",
+			minute: "2-digit",
+		});
+	};
+	const from = hour(start);
+	const to = hour(end);
+	if (!from || !to) return null;
+	return `${strings.offers.pickupWindow}: ${from} - ${to}`;
+}
 
 /** Valor escaneable del QR de recogida (contrato con el escáner del negocio). */
 export function pickupQrValue(orderId: string, pickupCode: string): string {
@@ -114,6 +139,9 @@ export interface OrderDetail {
 	customerName: string | null;
 	customerPhone: string | null;
 	customerEmail: string | null;
+	/** Ventana de recogida de la OFERTA (no `pickup_time` de la orden). */
+	pickupStart: string | null;
+	pickupEnd: string | null;
 	/** Cambios de estado registrados en `order_events` (vacío si RLS no expone ninguno). */
 	events: OrderStatusEvent[];
 }

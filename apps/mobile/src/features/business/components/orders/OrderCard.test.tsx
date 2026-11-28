@@ -86,6 +86,8 @@ const item: OrderDetail = {
 	customerName,
 	customerPhone: null,
 	customerEmail: null,
+	pickupStart: null,
+	pickupEnd: null,
 	events: [],
 };
 

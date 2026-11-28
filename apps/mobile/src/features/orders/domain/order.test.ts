@@ -8,12 +8,23 @@ import {
 	couponIsExhausted,
 	lastEventTimeFor,
 	findLastEventTime,
+	pickupWindowLabel,
 	checkoutTotals,
 	meetsCouponMinimum,
 	filterByHistoryPeriod,
 	orderStatusTone,
 	type OrderStatusEvent,
 } from "@/src/features/orders/domain/order";
+
+describe("ventana de recogida", () => {
+	it("compone la ventana real de la oferta y no inventa tiempos", () => {
+		expect(
+			pickupWindowLabel("2026-11-28T18:00:00Z", "2026-11-28T20:00:00Z"),
+		).toContain("Recogida");
+		expect(pickupWindowLabel(null, "2026-11-28T20:00:00Z")).toBeNull();
+		expect(pickupWindowLabel("no-fecha", "2026-11-28T20:00:00Z")).toBeNull();
+	});
+});
 
 describe("order status transitions", () => {
 	it("allows pending → confirmed", () => {

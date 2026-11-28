@@ -15,6 +15,7 @@ import { radii, spacing } from "@/src/core/theme/spacing";
 import {
 	isActiveStatus,
 	orderStatusLabels,
+	pickupWindowLabel,
 	type OrderStatusType,
 } from "@/src/features/orders/domain/order";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -30,9 +31,18 @@ const STEP_DELAY = 130;
 const STEP_DURATION = 250;
 
 /** Progreso Confirmado → Listo para recoger → Completado derivado del status. */
-export function OrderProgressHeader({ order }: { order: Order }) {
+export function OrderProgressHeader({
+	order,
+	pickupStart,
+	pickupEnd,
+}: {
+	order: Order;
+	pickupStart?: string | null;
+	pickupEnd?: string | null;
+}) {
 	const { colors } = useTheme();
 	const active = isActiveStatus(order.status);
+	const windowLabel = pickupWindowLabel(pickupStart, pickupEnd);
 
 	const confirmedDone = order.status !== "pending";
 	const readyDone =
@@ -107,8 +117,14 @@ export function OrderProgressHeader({ order }: { order: Order }) {
 				<AppText variant="h4" weight="bold" style={{ flex: 1 }}>
 					{strings.orders.statusTitle}
 				</AppText>
-				{/* Sin campo ETA en OrderDetail: el chip se omite hasta que el
-				    contrato exponga el dato (no se inventa). */}
+				{windowLabel ? (
+					<AppText
+						variant="labelSmall"
+						style={{ color: colors.mutedForeground }}
+					>
+						{windowLabel}
+					</AppText>
+				) : null}
 			</CardHeader>
 			<CardContent style={styles.row}>
 				{steps.map((step, index) => {

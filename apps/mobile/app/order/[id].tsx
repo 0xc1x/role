@@ -126,7 +126,11 @@ export default function OrderDetailScreen() {
 				}
 			>
 				<View style={styles.container}>
-					<OrderProgressHeader order={order} />
+					<OrderProgressHeader
+						order={order}
+						pickupStart={data.pickupStart}
+						pickupEnd={data.pickupEnd}
+					/>
 
 					{isActiveStatus(order.status) && order.pickup_code ? (
 						<PickupCodeCard order={order} />

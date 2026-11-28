@@ -24,7 +24,7 @@ const ORDER_SELECT = `
   price, original_price, pickup_code, pickup_time, coupon_id, created_at,
   order_events (status, created_at),
   offers!inner (
-    title, image, business_location_id,
+    title, image, business_location_id, pickup_start, pickup_end,
     business_locations:business_location_id (address)
   ),
   businesses!inner (name, phone, image, cover_image),
@@ -546,6 +546,8 @@ function mapOrderDetail(row: Row): OrderDetail {
 		customerName: (customer?.full_name as string | null) ?? null,
 		customerPhone: (customer?.phone as string | null) ?? null,
 		customerEmail: customerEmail,
+		pickupStart: (offer.pickup_start as string | null) ?? null,
+		pickupEnd: (offer.pickup_end as string | null) ?? null,
 		events: mapStatusEvents(row.order_events),
 	};
 }

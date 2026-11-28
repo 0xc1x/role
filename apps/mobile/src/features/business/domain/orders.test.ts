@@ -50,6 +50,8 @@ function makeOrder(
 		customerName: overrides.customerName ?? null,
 		customerPhone: null,
 		customerEmail: null,
+		pickupStart: null,
+		pickupEnd: null,
 		events: [],
 	} satisfies OrderDetail;
 }
