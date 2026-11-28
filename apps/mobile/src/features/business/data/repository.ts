@@ -402,33 +402,19 @@ export const businessRepository = {
 		if (membershipsError)
 			throw toAppError(membershipsError, "Error al cargar negocios");
 
-		// Un rol por negocio: una lectura de membresías que conteste con dos
-		// filas del mismo negocio (un dueño que TAMBIÉN tiene acceso de
-		// personal ahí) lo lista una sola vez. Cuando las dos filas dicen
-		// roles distintos gana el de MÁS autoridad —el orden de
-		// `BUSINESS_MEMBER_ROLES` es el orden de autoridad— para que un dueño
-		// nunca sea degradado a cajero por una fila de más. El `unique
-		// (business_id, user_id)` hace esto un no-op hoy; se queda para que el
-		// resultado sea determinista.
+		// `unique (business_id, user_id)` garantiza UNA membresía por negocio
+		// y usuario, así que no hay dos roles que desempatar. El filtro
+		// `.in("role", BUSINESS_MEMBER_ROLES)` ya descartó los roles ajenos al
+		// vocabulario: el Map es una proyección, no un árbitro.
 		const rolesByBusiness = new Map<string, BusinessMemberRole>();
-		for (const row of memberships ?? []) {
-			const membership = row as {
-				business_id?: string;
-				role?: BusinessMemberRole;
-			};
+		for (const membership of (memberships ?? []) as Array<{
+			business_id?: string;
+			role?: BusinessMemberRole;
+		}>) {
 			const businessId = membership.business_id;
 			const role = membership.role;
 			if (!businessId || !role) continue;
-			const rank = BUSINESS_MEMBER_ROLES.indexOf(role);
-			// Un rol fuera del vocabulario no es un rol: la fila se ignora.
-			if (rank < 0) continue;
-			const current = rolesByBusiness.get(businessId);
-			if (
-				current === undefined ||
-				rank < BUSINESS_MEMBER_ROLES.indexOf(current)
-			) {
-				rolesByBusiness.set(businessId, role);
-			}
+			rolesByBusiness.set(businessId, role);
 		}
 		if (rolesByBusiness.size === 0) return [];
 

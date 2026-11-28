@@ -1,22 +1,32 @@
 import { cn } from "@/lib/utils";
 
-// A thin rotating arc (lucide Loader2 at size-4 => 1.33px stroke) sweeps its
-// hard ends across the pixel grid, so it reads as off-axis wobble. A conic
-// alpha ramp has no hard edge anywhere on the circle, so the ring stays put.
-// ponytail: keeps the conic+mask hack; replace with a real SVG arc only if a
-// designer asks for the lucide look back.
+/**
+ * Arco real SVG: el trazo con `strokeDasharray` tiene extremos redondeados y
+ * no depende de un gradiente cónico enmascarado, que en pantallas de alta
+ * densidad se lee como un anillo que vibra. El `viewBox` mantiene el mismo
+ * tamaño visual que el anterior `size-4`.
+ */
 function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
 	return (
 		<svg
 			data-slot="spinner"
 			role="status"
 			aria-label="Loading"
-			className={cn(
-				"size-4 shrink-0 animate-spin rounded-full bg-[conic-gradient(from_90deg,transparent_0%,currentColor_12%,transparent_100%)] [mask-image:radial-gradient(farthest-side,#0000_calc(100%_-_2px),#000_calc(100%_-_2px))]",
-				className,
-			)}
+			viewBox="0 0 24 24"
+			fill="none"
+			className={cn("size-4 shrink-0 animate-spin", className)}
 			{...props}
-		/>
+		>
+			<circle
+				cx="12"
+				cy="12"
+				r="9"
+				stroke="currentColor"
+				strokeWidth="2.6"
+				strokeLinecap="round"
+				strokeDasharray="42 15"
+			/>
+		</svg>
 	);
 }
 

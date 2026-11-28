@@ -40,6 +40,22 @@ describe("i18n string placeholders", () => {
 	});
 });
 
+describe("canales de notificación que existen", () => {
+	test("no quedan claves de SMS ni WhatsApp sin proveedor", () => {
+		const keys: string[] = [];
+		const walk = (node: unknown): void => {
+			if (!node || typeof node !== "object") return;
+			for (const [key, value] of Object.entries(node)) {
+				if (/notif(Sms|Whatsapp)/.test(key)) keys.push(key);
+				walk(value);
+			}
+		};
+		walk(strings);
+
+		expect(keys).toEqual([]);
+	});
+});
+
 describe("los correos de contacto están en el dominio del producto", () => {
 	test("soporte, legal y privacidad escriben a role.ec", () => {
 		// `role.ec` es el dominio del producto —el que se adquirió—. `role.app`

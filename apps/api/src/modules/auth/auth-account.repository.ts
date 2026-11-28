@@ -128,8 +128,9 @@ export class AuthAccountRepository {
    * distintas: uno cuenta los negocios que la cuenta dirige, y el otro cuenta
    * los que la bloquearían.
    *
-   * La fila de `business_ownership` era el espejo de esto y se retiró con la
-   * Task 10: leerla sería leer una tabla que ya no existe.
+   * `business_ownership` ya no existe: el espejo se retiró y la propiedad viva
+   * se lee sólo desde `business_members` con `role = 'owner'`. Por eso este
+   * conteo no consulta la tabla antigua.
    */
   async countRetained(userId: string): Promise<RetainedRecords> {
     const [orderCount] = await this.db
