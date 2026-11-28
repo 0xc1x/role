@@ -7,9 +7,10 @@
  * as plain data in lib/ also lets the legal-copy spec import it without
  * pulling in the router, the navbar and the footer.
  *
- * {controllerIdentity} and {contactEmail} are placeholders on purpose. The
- * operator's legal identity and privacy mailbox are not published yet, and
- * inventing a value here would publish a fabricated controller under LOPDP.
+ * {controllerIdentity} and {contactEmail} are tokens in the template, not
+ * missing data: the routes replace them with the published `app_config` values
+ * (migración 20261128070610). Keeping the tokens here means a legal name can
+ * change without editing this copy by hand.
  */
 export interface LegalSection {
 	title: string;

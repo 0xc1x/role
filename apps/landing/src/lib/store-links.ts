@@ -1,9 +1,10 @@
-// Required `app_config` rows (create in admin; no DB writes from landing):
+// `app_config` rows (already seeded; the landing never writes to the DB):
 //   social.tiktok_url, social.facebook_url, social.youtube_url,
 //   store.play_url, store.ios_url, store.default
-// Each row: value_type=url, category=links, is_public=true, active=true
-// (store.default dummy: https://app.role.ec).
-// Missing/empty values fall back safely (socials hidden, store links → PWA fallback).
+// Cada fila existente tiene value_type=url, category=links, is_public=true,
+// active=true. `store.default` = https://app.role.ec es la PWA real, no un
+// dummy: las tres claves `store.*` apuntan hoy a esa URL mientras no haya
+// listings publicados en las tiendas. Los valores vacíos degradan a la PWA.
 import { useConfig } from "./use-config";
 
 export const PWA_FALLBACK = "https://app.role.ec";

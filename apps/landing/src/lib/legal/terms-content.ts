@@ -5,8 +5,8 @@ import type { LegalSection } from "./privacy-content";
  * as the privacy copy: a route file that exports a component may only export
  * components, or Fast Refresh cannot preserve state while editing.
  *
- * {controllerIdentity} and {contactEmail} are placeholders because the
- * operator's legal identity is not published yet.
+ * {controllerIdentity} and {contactEmail} are template tokens replaced at
+ * render time by the published `app_config` values (migración 20261128070610).
  */
 export const TERMS_SECTIONS: LegalSection[] = [
 	{

@@ -90,16 +90,19 @@ describe('NotificationsService (espejo send-push-notification)', () => {
     );
   });
 
-  it('sin FCM_SERVICE_ACCOUNT hace mock success (no deactivate)', async () => {
+  it('sin FCM_SERVICE_ACCOUNT cuenta fallo, no éxito, y no desactiva tokens', async () => {
     repo.filterByConsumerPrefs.mockResolvedValue(['u1']);
     repo.filterNotInQuietHours.mockResolvedValue(['u1']);
     repo.findActiveTokens.mockResolvedValue([
       { user_id: 'u1', token: 'web-token', platform: 'web' },
     ]);
-    await service.processSend({
-      userIds: ['u1'],
-      payload: { title: 'T', body: 'B' },
-    });
+    const report = await service.sendWithReport(
+      ['u1'],
+      { title: 'T', body: 'B' },
+    );
+    expect(report).toEqual({ targeted: 1, sent: 0, failed: 1 });
+    // Un error de CONFIGURACIÓN no es un token muerto: desactivarlo aquí
+    // borraría tokens válidos en dev o en un deploy sin credenciales.
     expect(repo.deactivateToken).not.toHaveBeenCalled();
   });
 

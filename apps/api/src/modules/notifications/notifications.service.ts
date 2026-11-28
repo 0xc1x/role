@@ -297,8 +297,13 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       this.config.get('FCM_PROJECT_ID', { infer: true }) ||
       this.extractProjectId(saJson);
     if (!saJson || !projectId) {
-      this.logger.debug('FCM_SERVICE_ACCOUNT not set — mock send (no-op)');
-      return true;
+      // Un envío sin credenciales es un FALLO, no un éxito simulado: el
+      // reporte admin no puede contar como "sent" un push que nunca salió.
+      // Se lanza (no se devuelve false) para que `sendWithReport` lo contabilice
+      // en `failed` SIN desactivar el token: es configuración, no un token
+      // muerto. Dev y tests pueden estar sin FCM sin perder dispositivos.
+      this.logger.warn({ event: 'push_fcm_not_configured' });
+      throw new Error('FCM_SERVICE_ACCOUNT is not configured');
     }
     // Credenciales inválidas = error de configuración: se propaga para que el
     // reporte admin lo cuente como fallo real (no "sent" ni deactivate).

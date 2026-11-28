@@ -80,15 +80,11 @@ export function pageHead(path: string, title: string, description: string) {
  *
  * LO QUE ESTE OBJETO NO TIENE, Y POR QUÉ:
  *
- *  · `address`. No hay domicilio legal publicado —`legal.controller_identity`
- *    dice "identidad legal pendiente de publicación"— y un `PostalAddress`
- *    inventado es structured data falso en un sitio que además pide
- *    consentimiento de datos en `/privacy`.
- *  · `sameAs`. Las seis filas `social.*_url` todavía no existen (las crea
- *    alguien en admin, ver `store-links.ts`); el array saldría vacío. Además,
- *    `head()` no es un componente y no puede leer `useConfig`, que es un hook de
- *    react-query: llenarlo exige un `loader` en la ruta raíz. Que se agregue
- *    cuando haya URLs reales, que es cuando sirve de algo.
+ *  · `sameAs`. Las seis filas `social.*_url` SÍ existen en `app_config`, pero
+ *    `head()` no es un componente y no puede leer `useConfig` (hook de
+ *    react-query): publicarlas exige un `loader` en la ruta raíz que pase el
+ *    valor al `head`. Se deja fuera hasta que ese loader exista; copiar las URLs
+ *    desde el código duplicaría una configuración que el admin puede cambiar.
  *  · `logo` como raster. Hoy apunta a `icon.svg`; la guía de Google para
  *    `Organization.logo` prefiere una imagen raster. Se deja como está porque
  *    cambiar el asset es una decisión de diseño, no de SEO.
@@ -102,6 +98,13 @@ export function organizationJsonLd() {
 		logo: absoluteUrl("/icon.svg"),
 		description:
 			"Marketplace de comida excedente: rescata comida de comercios locales a mejor precio y reduce el desperdicio.",
+		// Domicilio registrado de FUDI S.A.S., publicado en app_config por la
+		// migración 20261128070610. No es un dato inventado para SEO.
+		address: {
+			"@type": "PostalAddress",
+			addressLocality: "Santo Domingo de los Colorados",
+			addressCountry: "EC",
+		},
 		areaServed: LAUNCH_CITIES.map((name) => ({
 			"@type": "City",
 			name,

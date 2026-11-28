@@ -10,12 +10,8 @@
  *
  * Lo que el test NO cubre, a propósito:
  *
- *  · `address`. `legal.controller_identity` dice "identidad legal pendiente de
- *    publicación". Un `PostalAddress` inventado es peor que ninguno: es
- *    structured data falso en un sitio que además pide consentimientos de
- *    datos en `/privacy`.
- *  · `sameAs`. Las seis filas `social.*_url` todavía no existen (`store-links.ts`
- *    las documenta como "create in admin"), así que el array sería vacío.
+ *  · `sameAs`. Las filas `social.*_url` existen en `app_config`, pero `head()`
+ *    no puede leer `useConfig`; publicarlas exige un loader en la ruta raíz.
  */
 import { describe, expect, test } from "bun:test";
 
@@ -69,6 +65,15 @@ describe("organizationJsonLd", () => {
 		const ld = organizationJsonLd();
 		expect(ld.url).toBe("https://role.ec/");
 		expect(ld.logo).toBe("https://role.ec/icon.svg");
+	});
+
+	test("declara el domicilio registrado del responsable", () => {
+		const ld = organizationJsonLd();
+		expect(ld.address).toEqual({
+			"@type": "PostalAddress",
+			addressLocality: "Santo Domingo de los Colorados",
+			addressCountry: "EC",
+		});
 	});
 
 	test("el type y el context siguen siendo los que espera schema.org", () => {

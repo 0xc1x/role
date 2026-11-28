@@ -114,9 +114,10 @@ export async function ensureAnnouncements(
  *
  * ─── QUÉ HACE ESTE HOOK CON ESA MITAD ─────────────────────────────────────────
  *
- * "El loader dice una cosa y el observer la recalcula" es exactamente el
- * patrón que `use-config.ts` tiene y que quedó pendiente de arreglar para las
- * stats (`data-stats-source`); acá se hace bien y no se copia el defecto.
+ * "El loader dice una cosa y el observer la recalcula" es el mismo patrón que
+ * `use-config.ts` aplica hoy a las stats (`data-stats-source`): mientras el
+ * observer no contesta gana el loader, después gana el observer. Acá se aplica
+ * la misma regla en el sentido inverso.
  *
  * La regla es una sola: mientras el observer no tenga respuesta, contesta el
  * loader; en cuanto la tenga, contesta el observer. Los cuatro casos, medidos
