@@ -1071,6 +1071,11 @@ export class BusinessesRepository {
           // `deals_total desc, name asc, id asc`. Same technique, and the same
           // reason, as `offerListOrderBy` in the offers catalog.
           sql`CASE WHEN ${query.sort ?? 'deals'} = 'distance' AND ${matching.min_distance_km} IS NOT NULL THEN ${matching.min_distance_km} END ASC NULLS LAST`,
+          // Desempate de `visibility_plus`: el plan pro_plus sube al negocio
+          // en igualdad de distancia, antes que el número de ofertas. Es el
+          // mismo key que el RPC `active_businesses_near` (migración
+          // 20261128081346), así que admin/landing y móvil ordenan igual.
+          sql`public.business_has_feature(${businesses.id}, 'visibility_plus'::public.business_feature) DESC`,
           desc(matching.deals_total),
           asc(businesses.name),
           // `b.id`, the final key added by

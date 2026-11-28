@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { createTestDb, type TestDbContext } from '../../../test/db';
 import {
   seedBusiness,
@@ -341,6 +341,44 @@ describe('BusinessesRepository.listPublic — ordering', () => {
     });
     expect(items.map((b) => b.id)).toEqual([many, two, one]);
     expect(items.map((b) => Number(b.active_deals_count))).toEqual([3, 2, 1]);
+  });
+
+  test('visibility_plus desempata en favor del plan pro_plus', async () => {
+    const p = prefix();
+    const owner = await seedProfile(ctx.db);
+
+    const free = await seedBusiness(ctx.db, owner, { name: `${p} Alfa` });
+    const freeLoc = await seedLocation(ctx.db, free.id, { ...SPOTS.origin });
+    await seedOffer(ctx.db, free.id, freeLoc.id);
+
+    const plus = await seedBusiness(ctx.db, owner, { name: `${p} Zulu` });
+    const plusLoc = await seedLocation(ctx.db, plus.id, { ...SPOTS.origin });
+    await seedOffer(ctx.db, plus.id, plusLoc.id);
+
+    // Misma distancia y mismo número de ofertas: sin el desempate del plan,
+    // `b.name asc` ganaría y Alfa saldría primero aunque Zulu paga pro_plus.
+    await ctx.db.execute(sql`
+      insert into public.subscription_plans (code, audience)
+      values ('pro_plus', 'business')
+      on conflict (code) do nothing
+    `);
+    await ctx.db.execute(sql`
+      insert into public.subscription_plan_features (plan_code, feature)
+      values ('pro_plus', 'visibility_plus')
+      on conflict do nothing
+    `);
+    await ctx.db.execute(sql`
+      insert into public.subscriptions (business_id, plan_code)
+      values (${plus.id}, 'pro_plus')
+    `);
+
+    const { items } = await repo.listPublic({
+      page: 1,
+      limit: 20,
+      search: p,
+      sort: 'deals',
+    });
+    expect(items.map((b) => b.name)).toEqual([`${p} Zulu`, `${p} Alfa`]);
   });
 
   test('the b.name tiebreaker resolves an equal deal count', async () => {

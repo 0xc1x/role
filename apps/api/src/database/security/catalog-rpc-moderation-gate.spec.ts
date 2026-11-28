@@ -507,7 +507,7 @@ describe('the four client-facing catalog RPCs', () => {
     // into a diff on one line instead of a silent exemption below.
     const expected: Record<string, string> = {
       active_businesses_near:
-        '20260928044518_active_businesses_near_require_approved_business.sql',
+        '20261128081346_visibility_plus_near_ranking.sql',
       active_offer_category_counts:
         '20260928041322_explore_aggregates_require_approved_business.sql',
       active_offers_near:
@@ -520,10 +520,13 @@ describe('the four client-facing catalog RPCs', () => {
       const definition = latestDefinitionOf(name);
       expect(definition.file, `${name} moved`).toBe(expected[name]);
       expect(definition.definer, `${name} must be invoker-owned`).toBe(false);
-      if (name === 'active_offers_near') {
-        // A later migration recreated this overload with the helper already
-        // in place. It must remain safe after the routing migration runs.
-        expect(definition.body).toContain('public.business_is_approved(b.id)');
+      if (name === 'active_offers_near' || name === 'active_businesses_near') {
+        // Later migrations recreated these overloads with the helper already
+        // in place (20261006001707 and 20261128081346). They must remain safe
+        // after the routing migration runs.
+        expect(definition.body).toMatch(
+          /public\.business_is_approved\((?:b|bv)\.id\)/,
+        );
         expect(readsGatedTable(definition.body)).toBe(false);
       } else {
         expect(readsGatedTable(definition.body)).toBe(true);

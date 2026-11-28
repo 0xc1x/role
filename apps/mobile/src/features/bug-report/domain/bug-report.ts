@@ -264,12 +264,14 @@ export function localImageFromBytes(bytes: ArrayBuffer): LocalImage {
  * `submitBugReport` — un cliente que puede declarar su propio origen es un
  * cliente que puede escribir en otro canal.
  */
-export function reportOriginFor(os: string): "ios" | "android" | "pwa" {
-	if (os === "ios") return "ios";
-	if (os === "android") return "android";
-	// Web, PWA y cualquier plataforma futura: el único valor no-nativo que la
-	// policy admite. Un escritorio que reportara quedaría como `pwa`, que es
-	// mentiroso pero es la única forma honesta de que la fila exista.
+export function reportOriginFor(
+	os: string,
+): "ios" | "android" | "pwa" | "web" {
+	if (os === "ios" || os === "android" || os === "pwa" || os === "web") {
+		return os;
+	}
+	// Plataforma futura o desconocida: el valor no-nativo genérico que la
+	// policy admite, nunca un canal inventado por quien llama.
 	return "pwa";
 }
 

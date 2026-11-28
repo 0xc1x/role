@@ -36,7 +36,7 @@ import {
  *         namespace          = 'bug_report'
  *         and delivery_status = 'PENDIENTE'
  *         and state           = 'ABIERTO'
- *         and origin in ('ios','android','pwa')
+ *         and origin in ('ios','android','pwa','web')
  *         and deleted_at is null
  *       );
  *
@@ -53,11 +53,9 @@ import {
  *                                 el reporte ya `CORREGIDO` y la bandeja de
  *                                 triaje queda con trabajo atribuido al cliente
  *                                 y no al equipo.
- *   origin in (ios,android,pwa)  sin esto el cliente declara un canal que no
- *                                 es el suyo. `web` NO está, y no es un
- *                                 olvido: la app mapea navegador a `pwa` a
- *                                 propósito (`reportOriginFor`), y `web` queda
- *                                 reservado para que la landing quepa después.
+ *   origin in (ios,android,pwa,web) sin esto el cliente declara un valor
+ *                                 fuera del enum —y el enum ya tiene los
+ *                                 cuatro canales reales, incluido `web`.
  *   deleted_at is null            sin esto el cliente escribe un reporte ya
  *                                 borrado y el operador no lo ve en la bandeja.
  *
@@ -394,15 +392,15 @@ async function counterfactual(
  */
 const WITHOUT: Record<string, string> = {
   namespace: `delivery_status = 'PENDIENTE' and state = 'ABIERTO'
-       and origin in ('ios','android','pwa') and deleted_at is null`,
+       and origin in ('ios','android','pwa','web') and deleted_at is null`,
   delivery_status: `namespace = 'bug_report' and state = 'ABIERTO'
-       and origin in ('ios','android','pwa') and deleted_at is null`,
+       and origin in ('ios','android','pwa','web') and deleted_at is null`,
   state: `namespace = 'bug_report' and delivery_status = 'PENDIENTE'
-       and origin in ('ios','android','pwa') and deleted_at is null`,
+       and origin in ('ios','android','pwa','web') and deleted_at is null`,
   origin: `namespace = 'bug_report' and delivery_status = 'PENDIENTE'
        and state = 'ABIERTO' and deleted_at is null`,
   deleted_at: `namespace = 'bug_report' and delivery_status = 'PENDIENTE'
-       and state = 'ABIERTO' and origin in ('ios','android','pwa')`,
+       and state = 'ABIERTO' and origin in ('ios','android','pwa','web')`,
 };
 
 /**
@@ -416,7 +414,7 @@ const WITHOUT: Record<string, string> = {
  * un espejo.
  */
 const FULL_CHECK = `namespace = 'bug_report' and delivery_status = 'PENDIENTE'
-       and state = 'ABIERTO' and origin in ('ios','android','pwa') and deleted_at is null`;
+       and state = 'ABIERTO' and origin in ('ios','android','pwa','web') and deleted_at is null`;
 
 /**
  * Corre `fn` con los privilegios de Storage que Supabase otorga y el harness
@@ -564,7 +562,7 @@ describe('la policy de insert es UNA, y es de INSERT', () => {
           `(delivery_status = 'PENDIENTE'::delivery_status) AND ` +
           `(state = 'ABIERTO'::text) AND ` +
           `(origin = ANY (ARRAY['ios'::entry_origin, 'android'::entry_origin, ` +
-          `'pwa'::entry_origin])) AND (deleted_at IS NULL))`,
+          `'pwa'::entry_origin, 'web'::entry_origin])) AND (deleted_at IS NULL))`,
       },
     ]);
   });
@@ -812,7 +810,7 @@ describe('lo que un cliente NO puede escribir', () => {
       ],
       [
         'origin = web',
-        insertBug({ origin: 'web' }),
+        insertBug({ origin: null }),
         'declaró un canal que la policy no admite',
       ],
       [
@@ -937,11 +935,11 @@ describe('lo que un cliente NO puede escribir', () => {
     expect(sinOrigin, 'un cliente insertó sin nombrar origin').not.toBeNull();
     expect(sinOrigin?.message).toContain('row-level security policy');
 
-    const invalido = await denied(insertBug({ origin: 'web' }));
+    const invalido = await denied(insertBug({ origin: null }));
     expect(
       sinOrigin?.message,
-      'omitir origin y mandar un origin inválido dieron errores distintos. La ' +
-        'forma del rechazo es parte del contrato de este archivo.',
+      'el camino con origin omitido y el de un origin explícitamente nulo ' +
+        'dieron errores distintos. La forma del rechazo es parte del contrato.',
     ).toBe(invalido?.message);
 
     const rows = await ctx.sql.unsafe<{ n: number }[]>(
@@ -1008,13 +1006,12 @@ describe('cada término del WITH CHECK sostiene algo, no decora', () => {
 
     const web = await counterfactual(
       WITHOUT.origin,
-      insertBug({ origin: 'web' }),
+      insertBug({ origin: null }),
     );
     expect(
       web.inserted,
-      'sin el término de origin, `web` entra. La app mapea navegador a `pwa` a ' +
-        'propósito, así que una fila `web` solo puede haberla escrito alguien ' +
-        'que no es la app.',
+      'sin el término de origin, un reporte sin canal entra. Los cuatro ' +
+        'canales del enum sí son válidos, pero omitirlo no lo es.',
     ).toBe(true);
 
     const borrado = await counterfactual(
@@ -1043,7 +1040,7 @@ describe('cada término del WITH CHECK sostiene algo, no decora', () => {
    * estaría midiendo una base que nadie corre, que es la peor forma de estar
    * verde.
    */
-  test('con la policy del ledger los mismos cinco insert se rechazan, y el rollback no dejó nada', async () => {
+  test('con la policy del ledger los mismos cuatro insert se rechazan, y el rollback no dejó nada', async () => {
     const policies = await ctx.sql.unsafe<
       { policyname: string; cmd: string }[]
     >(
@@ -1061,7 +1058,7 @@ describe('cada término del WITH CHECK sostiene algo, no decora', () => {
       insertBug({ namespace: 'contact' }),
       insertBug({ delivery_status: 'PROCESADO' }),
       insertBug({ state: 'CORREGIDO' }),
-      insertBug({ origin: 'web' }),
+      insertBug({ origin: null }),
       insertBug({ deletedAt: 'now()' }),
     ]) {
       expect(
@@ -1086,7 +1083,7 @@ describe('cada término del WITH CHECK sostiene algo, no decora', () => {
       insertBug({ namespace: 'contact' }),
       insertBug({ delivery_status: 'PROCESADO' }),
       insertBug({ state: 'CORREGIDO' }),
-      insertBug({ origin: 'web' }),
+      insertBug({ origin: null }),
       insertBug({ deletedAt: 'now()' }),
     ]) {
       const control = await counterfactual(FULL_CHECK, sql);
@@ -1177,18 +1174,17 @@ describe('el camino de allow, y qué escribe el cliente de verdad', () => {
    * rareza— y que `web` no, que ya está medido arriba y se repite porque el
    * conjunto completo es una sola afirmación.
    *
-   * Y el enum de Postgres tiene cuatro valores, incluido `web`. Que el enum lo
-   * admita y la policy no es deliberado —`web` queda reservado para que la
-   * landing quepa después sin otra migración— y por eso el conjunto se asserta
-   * contra la policy y no contra el enum.
+   * El enum de Postgres tiene cuatro valores y la policy ya admite los cuatro
+   * (migración 20261128081520): `web` dejó de estar reservado y el panel lo
+   * ofrece como filtro real.
    */
-  test('ios, android y pwa entran; web no, aunque el enum lo admita', async () => {
+  test('ios, android, pwa y web entran', async () => {
     /**
      * Todo el bucle dentro de `probe()`, y el conteo FUERA.
      *
      * La primera versión de este test limpiaba a mano, con un `delete` después
      * del último `expect` y sin `finally`. Eso convierte cualquier aserción
-     * intermedia que falle en una fuga: las tres filas que entraron quedan en la
+     * intermedia que falle en una fuga: las cuatro filas que entraron quedan en la
      * base, el `delete` nunca corre, y el `expect(n).toBe(2)` de abajo falla
      * con un mensaje sobre filas que el lector no relaciona con el `expect` que
      * realmente falló. Es el peor orden posible —el síntoma se parece a otro
@@ -1206,7 +1202,7 @@ describe('el camino de allow, y qué escribe el cliente de verdad', () => {
         ios: true,
         android: true,
         pwa: true,
-        web: false,
+        web: true,
       });
 
       const enumValues = await ctx.sql.unsafe<{ enumlabel: string }[]>(
@@ -1225,7 +1221,7 @@ describe('el camino de allow, y qué escribe el cliente de verdad', () => {
       ]);
 
       // `deniedAs` devuelve `null` en el camino de éxito Y COMMITEA, así que las
-      // tres filas que entraron están en la base mientras este test corre. Las
+      // cuatro filas que entraron están en la base mientras este test corre. Las
       // borra el `finally` de `probe()`, no esta línea.
       const durante = await ctx.sql.unsafe<{ n: number }[]>(
         `select count(*)::int as n from public.app_store
@@ -1233,9 +1229,9 @@ describe('el camino de allow, y qué escribe el cliente de verdad', () => {
       );
       expect(
         plainRows(durante)[0]?.n,
-        'los tres orígenes admitidos no dejaron su fila, o el `deniedAs` está ' +
+        'los cuatro orígenes admitidos no dejaron su fila, o el `deniedAs` está ' +
           'midiendo el camino equivocado.',
-      ).toBe(3);
+      ).toBe(4);
     });
 
     const rows = await ctx.sql.unsafe<{ n: number }[]>(

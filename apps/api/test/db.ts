@@ -1005,6 +1005,36 @@ export async function createTestDb(): Promise<TestDbContext> {
      $b$;
   `);
 
+  // `visibility_plus` desempata el listado público, así que el espejo del API
+  // necesita las dos funciones del catálogo de planes. Copiadas de
+  // 20261021172305 y 20261021182624, no parafraseadas.
+  await client.unsafe(`
+    create or replace function public.business_plan_of(p_business_id uuid)
+    returns public.business_plan_code
+    language sql stable security definer set search_path = ''
+    as $plan$
+      select coalesce(
+        (select s.plan_code
+           from public.subscriptions s
+          where s.business_id = p_business_id
+            and s.cancelled_at is null
+            and s.deleted_at is null),
+        'free'::public.business_plan_code
+      )
+    $plan$;
+
+    create or replace function public.business_has_feature(p_business_id uuid, p_feature public.business_feature)
+    returns boolean
+    language sql stable security definer set search_path = ''
+    as $feature$
+      select public.business_plan_of(p_business_id) in (
+        select f.plan_code
+          from public.subscription_plan_features f
+         where f.feature = p_feature
+      )
+    $feature$;
+  `);
+
   await client.unsafe(`
     create or replace function public.business_member_role(p_business_id uuid)
     returns public.business_member_role

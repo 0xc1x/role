@@ -1795,10 +1795,13 @@ describe('los helpers de permiso', () => {
         'lectura revienta con 42501 permission denied en tiempo de consulta.',
     ).toEqual([
       {
+        // `active_businesses_near` corre con los permisos de quien llama y el
+        // móvil lo invoca como anon: el desempate de `visibility_plus` necesita
+        // que este helper también sea ejecutable por anon (migración 20261128081346).
         fn: 'business_has_feature',
         args: 'p_business_id uuid, p_feature business_feature',
         authenticated: true,
-        anon: false,
+        anon: true,
       },
       {
         fn: 'business_member_role',

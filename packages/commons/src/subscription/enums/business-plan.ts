@@ -47,8 +47,9 @@ export const BusinessPlanCode = {
 } as const satisfies Record<string, BusinessPlanCode>;
 
 /**
- * Las features de `public.business_feature`. El enum existe; el comportamiento
- * de `visibility_plus`, todavía no (§12, fuera de alcance).
+ * Las features de `public.business_feature`. `visibility_plus` desempata el
+ * listado de negocios cercanos a favor del plan pro_plus, después de la
+ * distancia y antes del número de ofertas (migración 20261128081346).
  */
 export const BUSINESS_FEATURES = [
 	"staff_access",

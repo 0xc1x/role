@@ -1,0 +1,2 @@
+drop policy if exists "Users submit bug reports" on public.app_store;
+create policy "Users submit bug reports" on public.app_store for insert to authenticated with check (namespace = 'bug_report' and delivery_status = 'PENDIENTE' and state = 'ABIERTO' and origin in ('ios','android','pwa','web') and deleted_at is null);

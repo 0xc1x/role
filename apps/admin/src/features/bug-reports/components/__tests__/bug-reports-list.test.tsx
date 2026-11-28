@@ -254,8 +254,8 @@ describe("filtros del listado", () => {
 	});
 });
 
-describe("el filtro de origen no ofrece canales que la base rechaza", () => {
-	test("no ofrece 'Web', que la policy de insert no puede aceptar", async () => {
+describe("el filtro de origen ofrece los canales que la base acepta", () => {
+	test("ofrece '_web_' porque la policy de insert ya lo admite", async () => {
 		stubFetch([abierto]);
 		renderList();
 
@@ -267,20 +267,17 @@ describe("el filtro de origen no ofrece canales que la base rechaza", () => {
 		fireEvent.keyDown(screen.getByRole("combobox", { name: "Origen" }), {
 			key: "ArrowDown",
 		});
-		await waitFor(() => expect(screen.getAllByRole("option").length).toBe(4));
+		await waitFor(() => expect(screen.getAllByRole("option").length).toBe(5));
 
 		const opciones = screen.getAllByRole("option").map((o) => o.textContent);
 		expect(opciones).toContain("iOS");
 		expect(opciones).toContain("Android");
 		expect(opciones).toContain("PWA");
-		// `web` está en `ENTRY_ORIGINS` a propósito —para que la landing quepa
-		// después— pero la única policy de insert sobre `app_store` admite
-		// ('ios','android','pwa'), así que una fila con `origin = 'web'` no puede
-		// existir. Ofrecerlo y devolver "no hay reportes" le dice al operador que
-		// el filtro funciona y que no hay web al mismo tiempo.
-		expect(opciones).not.toContain("Web");
-		// Cuatro opciones: "Todos los orígenes" + los tres escribibles.
-		expect(opciones).toHaveLength(4);
+		// La migración 20261128081520 amplió la policy a los cuatro valores del
+		// enum, así que el panel puede ofrecer Web sin prometer un filtro vacío.
+		expect(opciones).toContain("Web");
+		// Cinco opciones: "Todos los orígenes" + los cuatro escribibles.
+		expect(opciones).toHaveLength(5);
 	});
 });
 

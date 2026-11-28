@@ -38,9 +38,10 @@ import { bugTriageStateLabel, entryOriginLabel } from "@/lib/labels";
  * El móvil llega al mismo conjunto por otro camino, y con la misma constante de
  * la policy: `reportOriginFor` en `apps/mobile/.../domain/bug-report.ts`.
  */
-const WRITABLE_ENTRY_ORIGINS: readonly EntryOrigin[] = ENTRY_ORIGINS.filter(
-	(o) => o !== "web",
-);
+// La policy de insert ya admite los cuatro orígenes del enum (migración
+// 20261128081520), así que el filtro ofrece todos y no esconde una opción
+// imposible. El móvil usa la misma constante al escribir.
+const WRITABLE_ENTRY_ORIGINS: readonly EntryOrigin[] = ENTRY_ORIGINS;
 
 /**
  * Buzón de reportes de error con filtro por triaje y por origen.

@@ -224,16 +224,18 @@ describe("el origen sale de la plataforma, no del usuario", () => {
 		expect(reportOriginFor("android")).toBe("android");
 	});
 
-	test("la web y el PWA son el MISMO canal: pwa", () => {
-		// `web` NO es un valor aceptable: la policy de insert solo admite
-		// ('ios','android','pwa'), así que escribir 'web' haría fallar TODA la
-		// inserción con una violación de policy en vez de un error legible.
-		expect(reportOriginFor("web")).toBe("pwa");
+	test("la web se nombra a sí misma; el PWA sigue siendo pwa", () => {
+		// La policy de insert ya admite `web` (migración 2026112808xxxx), así
+		// que un escritorio no se disfraza de PWA.
+		expect(reportOriginFor("web")).toBe("web");
+		expect(reportOriginFor("pwa")).toBe("pwa");
 	});
 
 	test("un origin fuera de la policy nunca se produce", () => {
-		for (const os of ["macos", "windows", "web", "", "IOS"]) {
-			expect(["ios", "android", "pwa"]).toContain(reportOriginFor(os));
+		for (const os of ["macos", "windows", "", "IOS"]) {
+			expect(["ios", "android", "pwa", "web"]).toContain(
+				reportOriginFor(os),
+			);
 		}
 	});
 });

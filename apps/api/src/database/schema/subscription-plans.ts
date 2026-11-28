@@ -20,9 +20,10 @@ import {
  * migración por cada valor nuevo, y aquí eso es lo correcto: el vocabulario
  * cambia por decisión y no por conveniencia.
  *
- * `business_feature` existe sin efecto asociado todavía (`visibility_plus` no
- * hace nada): es el asiento del plan, y llegar sin la feature es más caro que
- * llegar con una que hoy es un no-op.
+ * `business_feature` sí tiene efecto: `visibility_plus` desempata el RPC de
+ * negocios cercanos (migración 20261128081346). El catálogo guarda las features
+ * del plan aunque hoy sólo una tenga comportamiento: es el asiento del plan, y
+ * llegar sin la feature es más caro que llegar con una que mañana se activa.
  *
  * ─── Y POR QUÉ VIVEN AQUÍ Y NO EN EL FICHERO DE LOS MIEMBROS ───────────────────
  *
