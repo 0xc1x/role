@@ -51,6 +51,8 @@ export interface DataTableSelection<TData> {
 	 * justo en el momento de necesitarlo.
 	 */
 	toolbar: (state: DataTableSelectionState<TData>) => React.ReactNode;
+	/** Avisa al dominio qué filas de la página están marcadas (p. ej. exportar). */
+	onSelectionChange?: (rows: TData[]) => void;
 }
 
 interface DataTableProps<TData, TValue> {
@@ -73,11 +75,13 @@ export function DataTable<TData, TValue>({
 	const [columnVisibility, setColumnVisibility] =
 		React.useState<VisibilityState>({});
 	const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
-
 	// Estable para siempre: una identidad nueva en cada render haría que TanStack
 	// reconstruyera la columna en cada render y perdiera su estado interno.
 	const selectCol = React.useMemo(() => selectColumn<TData>(), []);
 	const hasSelection = selection !== undefined;
+	const selectedIds = hasSelection
+		? Object.keys(rowSelection).sort().join("|")
+		: "";
 	const tableColumns = React.useMemo(
 		() => (hasSelection ? [selectCol, ...columns] : columns),
 		[hasSelection, selectCol, columns],
@@ -130,6 +134,14 @@ export function DataTable<TData, TValue>({
 	const selectedRows = table
 		.getSelectedRowModel()
 		.rows.map((row) => row.original);
+
+	// El dominio necesita las FILAS, no los ids crudos: una fila que ya no está
+	// en la página sale del modelo sola. El disparador es el conjunto de ids,
+	// no el array (que es nuevo en cada render).
+	// biome-ignore lint/correctness/useExhaustiveDependencies: selectedIds es el disparador; selectedRows se recalcula con él
+	React.useEffect(() => {
+		selection?.onSelectionChange?.(selectedRows);
+	}, [selectedIds]);
 
 	return (
 		<div className="w-full min-w-0 max-w-full">

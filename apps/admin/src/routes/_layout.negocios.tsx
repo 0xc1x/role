@@ -1,4 +1,5 @@
 import {
+	type BusinessDto,
 	type BusinessVerificationStatus,
 	ListBusinessesQuerySchema,
 } from "@0xc1x/role-commons";
@@ -48,6 +49,9 @@ function RouteComponent() {
 	const { data, isLoading, isError, error, refetch } =
 		useBusinessesList(search);
 	const [searchInput, setSearchInput] = useState(search.search ?? "");
+	// La selección la publica la tabla; el botón de CSV decide con ella si
+	// exporta las filas marcadas o el filtro completo.
+	const [selectedRows, setSelectedRows] = useState<BusinessDto[]>([]);
 
 	useEffect(() => setSearchInput(search.search ?? ""), [search.search]);
 	useEffect(() => {
@@ -94,6 +98,7 @@ function RouteComponent() {
 						fileName="negocios"
 						columns={businessesCsvColumns}
 						total={meta?.total ?? 0}
+						selectedRows={selectedRows}
 						loadRows={() => fetchAllPages(businessesApi.list, search)}
 					/>
 					<Select
@@ -142,6 +147,7 @@ function RouteComponent() {
 					}
 					selection={{
 						getRowId: (business) => business.id,
+						onSelectionChange: setSelectedRows,
 						// Aprobar o rechazar solo tiene sentido sobre lo que está
 						// pendiente: un negocio ya aprobado no espera una acción y un
 						// recházado tampoco. La casilla de "todas" respeta esto, así

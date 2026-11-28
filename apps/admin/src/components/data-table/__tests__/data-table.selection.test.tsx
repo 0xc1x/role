@@ -48,12 +48,14 @@ function Harness({
 	limit = 10,
 	total,
 	canSelect,
+	onSelectionChange,
 }: {
 	rows: Row[];
 	page?: number;
 	limit?: number;
 	total?: number;
 	canSelect?: (row: Row) => boolean;
+	onSelectionChange?: (rows: Row[]) => void;
 }) {
 	return (
 		<QueryClientProvider client={queryClient}>
@@ -65,6 +67,9 @@ function Harness({
 					getRowId: (row: Row) => row.id,
 					enableRowSelection: canSelect
 						? (row) => canSelect(row.original as Row)
+						: undefined,
+					onSelectionChange: onSelectionChange
+						? (rows) => onSelectionChange(rows as Row[])
 						: undefined,
 					toolbar: (state) => (
 						<Toolbar
@@ -97,6 +102,20 @@ function checkboxAt(index: number) {
 afterEach(cleanup);
 
 describe("DataTable con selección", () => {
+	test("notifica al dominio qué filas están marcadas", () => {
+		const seen: Row[][] = [];
+		render(
+			<Harness
+				rows={data}
+				onSelectionChange={(rows) => seen.push(rows)}
+			/>,
+		);
+
+		fireEvent.click(checkboxAt(1));
+
+		expect(seen.at(-1)?.map((row) => row.id)).toEqual(["b-cafe"]);
+	});
+
 	// Este es EL test de la nota que dejó el autor anterior. Con `manualPagination`
 	// y sin `getRowId`, TanStack indexa las filas por posición: lo guardado es
 	// "0" y al reordenar el servidor marcaría la fila que pasó al índice 0 —

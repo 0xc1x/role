@@ -15,6 +15,8 @@ interface ExportCsvButtonProps<T> {
 	loadRows: () => Promise<T[]>;
 	/** `meta.total` de la página cargada: el tamaño real del conjunto filtrado. */
 	total: number;
+	/** Filas marcadas en la página; cuando hay, se exportan ELLAS, no el filtro. */
+	selectedRows?: readonly T[];
 	/** Explica por qué no se puede exportar. Ausente = se puede. */
 	disabledReason?: string;
 }
@@ -40,15 +42,20 @@ export function ExportCsvButton<T>({
 	columns,
 	loadRows,
 	total,
+	selectedRows,
 	disabledReason,
 }: ExportCsvButtonProps<T>) {
 	const [isPending, setIsPending] = useState(false);
-	const isBlocked = disabledReason !== undefined || total === 0;
+	const hasSelection = (selectedRows?.length ?? 0) > 0;
+	const isBlocked =
+		disabledReason !== undefined || (!hasSelection && total === 0);
 
 	const onClick = async () => {
 		setIsPending(true);
 		try {
-			const rows = await loadRows();
+			// La selección es la decisión del operador: no se recorre el filtro
+			// completo cuando marcó filas concretas de la página visible.
+			const rows = hasSelection ? [...(selectedRows ?? [])] : await loadRows();
 			downloadCsv(csvFileName(fileName), toCsv(rows, columns));
 			// El conteo exportado, no el anunciado: si el conjunto cambió
 			// durante el recorrido, este es el número que hay que conciliar.
@@ -69,7 +76,10 @@ export function ExportCsvButton<T>({
 			disabled={isBlocked || isPending}
 			title={disabledReason}
 			aria-label={
-				disabledReason ?? `Exportar ${total} fila(s) del filtro actual a CSV`
+				disabledReason ??
+				(hasSelection
+					? `Exportar ${selectedRows?.length} fila(s) seleccionada(s) a CSV`
+					: `Exportar ${total} fila(s) del filtro actual a CSV`)
 			}
 			onClick={() => void onClick()}
 		>
@@ -78,7 +88,9 @@ export function ExportCsvButton<T>({
 				? "Exportando..."
 				: disabledReason
 					? "Exportar CSV"
-					: `Exportar CSV (${total})`}
+					: hasSelection
+						? `Exportar CSV (${selectedRows?.length} marcadas)`
+						: `Exportar CSV (${total})`}
 		</Button>
 	);
 }
