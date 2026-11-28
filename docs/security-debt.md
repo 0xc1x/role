@@ -314,6 +314,18 @@ Fuera de la base, y sin forma de verificar desde el repo: bundle ID final,
 filtradas en Supabase, y Turnstile cuando exista frontend y verificación
 server-side.
 
+> **Canal residual de `forgot-password` (inventariado el 2026-11-28).**
+> `POST /auth/forgot-password` tiene throttle `default` 3/min y `auth` 5/h,
+> ambos por IP (`auth.controller.ts:139-144`; `rate-limit.module.ts`). No hay
+> cooldown por correo ni por cuenta en DB, Redis ni `AuthService`: la razón es
+> que `email_sends` no tiene índice por `email` (`email-marketing.ts:237-248`).
+> `auth.service.ts:351-359` iguala el trabajo de las dos ramas (template
+> lookup antes de decidir, mismo par de round trips, cuerpo 200 congelado) y
+> admite que el delta residual —un INSERT en `email_sends` y el hash de GoTrue—
+> está **reducido, no cerrado**. Decisión: aceptar el riesgo tal cual; cerrarlo
+> exige índice nuevo (migración) y una política de cooldown por dirección, no
+> un parche en el controlador. Dueño: backend.
+
 > **Precisión añadida el 2026-11-16 (PIN de staff).** El runbook
 > [`docs/pin-hardening.md`](pin-hardening.md) verifica los controles de Auth que
 > cubren el login por PIN y deja el script `scripts/verify-supabase-auth.mjs`.
