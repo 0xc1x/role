@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { getConfigValue } from "@0xc1x/role-commons";
 
 import { strings } from "@/src/core/i18n/strings";
@@ -35,30 +36,43 @@ describe("operator identity from app_config", () => {
 		);
 	});
 
+	test("los fallbacks de términos y privacidad son la identidad real", () => {
+		// Sin red no puede haber un responsable distinto del publicado: los
+		// placeholders desaparecieron con la migración 20261128070610.
+		for (const sheet of [
+			"privacy.tsx",
+			"terms.tsx",
+		]) {
+			const source = readFileSync(
+				new URL(`../../../app/(consumer)/profile/${sheet}`, import.meta.url),
+				"utf8",
+			);
+			expect(source).toContain("FUDI S.A.S.");
+			expect(source).toContain("2390654221001");
+			expect(source).not.toContain("pendiente de publicación");
+		}
+	});
+
 	test("empty ruc hides the RUC fragment", () => {
 		const identity = buildControllerIdentity({
-			companyName: "Operador de Rolé (pendiente)",
+			companyName: "FUDI S.A.S.",
 			ruc: "",
-			address: "Quito, Ecuador (pendiente de confirmación)",
-			controllerIdentity:
-				"el operador de Rolé (identidad legal pendiente de publicación)",
+			address: "Santo Domingo de los Colorados, Ecuador",
+			controllerIdentity: "FUDI S.A.S., Santo Domingo de los Colorados, Ecuador",
 		});
 		expect(identity).not.toContain("RUC ");
-		expect(identity).toBe(
-			"el operador de Rolé (identidad legal pendiente de publicación)",
-		);
+		expect(identity).toBe("FUDI S.A.S., Santo Domingo de los Colorados, Ecuador");
 	});
 
 	test("published ruc composes the full identity", () => {
 		const identity = buildControllerIdentity({
-			companyName: "Operador Demo S.A.S.",
-			ruc: "RUC-DEMO-001",
-			address: "Quito, Ecuador",
-			controllerIdentity:
-				"el operador de Rolé (identidad legal pendiente de publicación)",
+			companyName: "FUDI S.A.S.",
+			ruc: "2390654221001",
+			address: "Santo Domingo de los Colorados, Ecuador",
+			controllerIdentity: "operador de Rolé",
 		});
 		expect(identity).toBe(
-			"Operador Demo S.A.S., RUC RUC-DEMO-001, Quito, Ecuador",
+			"FUDI S.A.S., RUC 2390654221001, Santo Domingo de los Colorados, Ecuador",
 		);
 	});
 });

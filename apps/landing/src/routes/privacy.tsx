@@ -29,7 +29,7 @@ function PrivacyPage() {
 	);
 	const controllerIdentity = useConfig(
 		"legal.controller_identity",
-		"el operador de Rolé (identidad legal pendiente de publicación)",
+		"FUDI S.A.S., RUC 2390654221001, Santo Domingo de los Colorados, Ecuador",
 	);
 	const sections = PRIVACY_SECTIONS.map((s) => ({
 		...s,

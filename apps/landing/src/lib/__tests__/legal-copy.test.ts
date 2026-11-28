@@ -16,6 +16,14 @@ const deletionRouteSource = readFileSync(
 	new URL("../../routes/account-deletion.tsx", import.meta.url),
 	"utf8",
 );
+const privacyRouteSource = readFileSync(
+	new URL("../../routes/privacy.tsx", import.meta.url),
+	"utf8",
+);
+const termsRouteSource = readFileSync(
+	new URL("../../routes/terms.tsx", import.meta.url),
+	"utf8",
+);
 
 describe("legal copy accuracy", () => {
 	test("does not publish fabricated legal identifiers or account actions", () => {
@@ -52,6 +60,14 @@ describe("legal copy accuracy", () => {
 
 		expect(retention).toContain("anonimizan");
 		expect(retention).toContain("device tokens");
+	});
+
+	test("falls back to the registered controller when config is unavailable", () => {
+		for (const source of [privacyRouteSource, termsRouteSource]) {
+			expect(source).toContain("FUDI S.A.S.");
+			expect(source).toContain("2390654221001");
+			expect(source).not.toContain("pendiente de publicación");
+		}
 	});
 
 	test("publishes the UGC zero-tolerance rule and the public deletion URL", () => {

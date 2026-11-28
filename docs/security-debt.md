@@ -285,22 +285,28 @@ Sin API key de Resend (dev y tests) el envío se omite y el onboarding continúa
   no, hubo una ventana en la que la API leía columnas que ya no existían. No se
   puede verificar desde el repo.
 
-## 6. Acciones de configuración externas (abierto, lo que bloquea el lanzamiento)
+## 6. Acciones de configuración externas (parcialmente cerrado)
 
-**Estado:** abierto. Verificado el 2026-10-05 contra `app_config`.
+**Estado:** identidad legal cerrada el 2026-11-28; el resto sigue abierto.
 
-Identidad legal del operador, que es lo que aparece en términos y privacidad, y
-sigue con placeholders en la base:
+La identidad legal del operador —la que aparece en términos y privacidad— dejó
+de ser placeholder. La migración `20261128070610_publish_operator_legal_identity`
+la publicó en `app_config` con verificación en el propio SQL y `md5sum`
+`9ed3d45da8635924b404d8f0bc68d5c1`, idéntico al `md5(statements[1])` del
+ledger:
 
 | Clave | Valor en la base |
 | --- | --- |
-| `legal.company_name` | `Operador de Rolé (pendiente)` |
-| `legal.controller_identity` | `el operador de Rolé (identidad legal pendiente de publicación)` |
-| `legal.address` | `Quito, Ecuador (pendiente de confirmación)` |
-| `legal.ruc` | vacío — mobile lo oculta, así que el footer queda sin RUC |
+| `legal.company_name` | `FUDI S.A.S.` |
+| `legal.controller_identity` | `FUDI S.A.S., RUC 2390654221001, Santo Domingo de los Colorados, Ecuador` |
+| `legal.address` | `Santo Domingo de los Colorados, Ecuador` |
+| `legal.ruc` | `2390654221001` |
+| `legal.privacy_updated_at` / `legal.terms_updated_at` | `2026-11-28` |
 
-Es texto legal que se publica. Los tres placeholders salen literalmente en la
-pantalla de términos y en la de privacidad, en mobile y en landing.
+Datos de registro: FUDI S.A.S., constituida el 23 de noviembre de 2026,
+actividad CIIU J6311.03, ficha pública en Datacil. Los fallbacks de
+términos y privacidad en mobile y landing usan la misma identidad, así que un
+arranque sin red ya no publica un responsable distinto del registrado.
 
 Fuera de la base, y sin forma de verificar desde el repo: bundle ID final,
 `VITE_SITE_URL`, GitHub production environment, secrets de Render/Vercel

@@ -16,7 +16,7 @@ responsable es la única que requiere una decisión de negocio previa.
 
 | Área | Estado | Base legal |
 | --- | --- | --- |
-| Aviso de privacidad | ⚠️ Parcial — identidad publicada como placeholder | LOPDP art. 12 |
+| Aviso de privacidad | ✅ identidad real publicada (H-01 cerrado) | LOPDP art. 12 |
 | Consentimiento | ⚠️ Parcial — analytics sí; marketing sin UI de revocación | LOPDP art. 8; RGLOPDP arts. 5–6 |
 | Derechos ARCO | ⚠️ Parcial — acceso/rectificación/baja en API, sin portabilidad ni baja en móvil | LOPDP arts. 13–17, 24, 62 |
 | Seguridad técnica | ✅ Fuerte en código; ⚠️ sin evidencia organizativa | LOPDP arts. 37–42, 47 |
@@ -42,7 +42,7 @@ encargados (art. 68.9), no hacer la evaluación de impacto cuando toca
 
 | Hallazgo | Estado | Evidencia |
 | --- | --- | --- |
-| H-01 identidad del responsable | ❌ abierto — decisión de negocio | `app_config` sigue con placeholders |
+| H-01 identidad del responsable | ✅ cerrado el 2026-11-28 | migración `20261128070610`; FUDI S.A.S., RUC 2390654221001, Santo Domingo de los Colorados |
 | H-02 plazos y citas del copy | ✅ cerrado | landing + móvil, con tests |
 | H-03 portabilidad y baja en móvil | ⚠️ parcial | `/profile/export-data`; `DELETE /auth/account` desde Ajustes. Falta la bitácora de solicitudes del RGLOPDP art. 15 (ver ruling abajo) |
 | H-04 interés legítimo | ⚠️ borrador, pero el copy ya no invoca esa base | `docs/lopdp-legitimate-interest.md` sigue pendiente de aprobación; el aviso habla de seguridad del servicio (art. 37) |
@@ -139,21 +139,23 @@ Normativa secundaria vigente (2025–2026):
 **H-01 · Identidad del responsable publicada como placeholder** · LOPDP art. 12
 (identidad, domicilio legal, teléfono y correo del responsable); RGLOPDP art. 5;
 infracción leve art. 67.3 (política de privacidad no disponible).
+**Cerrado el 2026-11-28.**
 
-En `apps/landing/src/lib/legal/privacy-content.ts:22` el texto es
-`{controllerIdentity} es responsable del tratamiento…`; el valor que inyecta
-`apps/landing/src/routes/privacy.tsx:29-31` cae a *«el operador de Rolé
-(identidad legal pendiente de publicación)»*. Igual en móvil
-(`apps/mobile/app/(consumer)/profile/privacy.tsx:9-11`) y en términos
-(`apps/landing/src/lib/legal/terms-content.ts`). En base,
-`supabase/migrations/20261001054104_app_config_operator_identity.sql` deja
-`legal.ruc` vacío y `legal.company_name` = «Operador de Rolé (pendiente)».
-`docs/security-debt.md:288-303` ya lo tenía registrado como **abierto**.
+`apps/landing/src/lib/legal/privacy-content.ts:22` mantiene el placeholder
+`{controllerIdentity}` en la plantilla, pero los valores que lo sustituyen —en
+landing y móvil, en términos y privacidad— son ahora reales: **FUDI S.A.S., RUC
+2390654221001, Santo Domingo de los Colorados, Ecuador**. Los cuatro fallbacks
+offline contienen la misma identidad, para que un arranque sin red no publique
+un responsable distinto.
 
-El comentario del archivo acierta en no inventar un responsable, pero la
-consecuencia es que hoy se publica un texto legal incompleto. **Corrección:**
-publicar razón social, RUC, domicilio y correo reales vía `app_config` antes de
-publicar las páginas legales. Es una decisión de negocio, no de código.
+La corrección se aplicó en base con la migración
+`20261128070610_publish_operator_legal_identity.sql` (vía `apply_migration`,
+confirmada por `md5sum` contra `md5(statements[1])` del ledger). La migración
+actualiza `legal.company_name`, `legal.ruc`, `legal.address`,
+`legal.controller_identity` y las dos fechas de actualización, y lleva una
+guarda `do $verify$` que falla si alguno de los seis valores no quedó activo.
+Datos de registro adicionales: constitución 23/11/2026, CIIU J6311.03 y ficha
+pública en Datacil. `docs/security-debt.md` §6 refleja el cierre.
 
 **H-02 · Plazos y cita normativa incorrectos en el copy legal** · LOPDP arts. 13–16
 (15 días para ARCO), art. 62 (10 días para petición directa), art. 46 (3 días
@@ -344,7 +346,8 @@ decidir si aplica; si aplica, entregarla a la SPDP (RGLOPDP art. 32).
 
 ## 7. Orden sugerido de remediación
 
-1. **H-01** (identidad legal real) — bloqueante, decisión de negocio.
+1. ~~H-01 (identidad legal real)~~ — cerrado el 2026-11-28 con la migración
+   `20261128070610`.
 2. **H-02 + H-08** (copy legal veraz, plazos y citas correctas) — mismo PR,
    toca landing y móvil a la vez.
 3. **H-03** (exportación y baja en móvil) + **H-11** (revocación de marketing).

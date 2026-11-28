@@ -6,16 +6,13 @@ import { useConfigValue } from "@/src/features/config";
 export default function TermsScreen() {
 	const controllerIdentity = useConfigValue(
 		"legal.controller_identity",
-		"el operador de Rolé (identidad legal pendiente de publicación)",
+		"FUDI S.A.S., RUC 2390654221001, Santo Domingo de los Colorados, Ecuador",
 	);
-	const companyName = useConfigValue(
-		"legal.company_name",
-		"Operador de Rolé (pendiente)",
-	);
-	const ruc = useConfigValue("legal.ruc", "");
+	const companyName = useConfigValue("legal.company_name", "FUDI S.A.S.");
+	const ruc = useConfigValue("legal.ruc", "2390654221001");
 	const address = useConfigValue(
 		"legal.address",
-		"Quito, Ecuador (pendiente de confirmación)",
+		"Santo Domingo de los Colorados, Ecuador",
 	);
 	const contactEmail = useConfigValue(
 		"legal.contact_email",
