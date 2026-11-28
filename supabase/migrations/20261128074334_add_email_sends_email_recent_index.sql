@@ -1,0 +1,1 @@
+create index if not exists idx_email_sends_email_created_at on public.email_sends (email, created_at desc);

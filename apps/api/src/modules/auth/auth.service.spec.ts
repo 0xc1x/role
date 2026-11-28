@@ -54,6 +54,7 @@ const mockEmailRepo = {
   listTemplates: jest.fn().mockResolvedValue({ rows: [], total: 0 }),
   findTemplateById: jest.fn().mockResolvedValue(null),
   insertSends: jest.fn().mockResolvedValue([]),
+  countRecentSends: jest.fn().mockResolvedValue(0),
 };
 
 const mockAccounts = {
@@ -97,6 +98,7 @@ describe('AuthService', () => {
 
     // Reset all mocks
     jest.clearAllMocks();
+    mockEmailRepo.countRecentSends.mockResolvedValue(0);
     mockSupabaseAnon.auth.signInWithPassword.mockReset();
     mockSupabaseAnon.auth.refreshSession.mockReset();
     mockSupabaseAnon.auth.signOut.mockReset();
@@ -601,6 +603,22 @@ describe('AuthService', () => {
         message:
           'If that address matches an account, a password recovery link is on its way.',
       });
+    });
+
+    it('con cooldown activo no genera link ni encola para nadie', async () => {
+      mockEmailRepo.countRecentSends.mockResolvedValue(1);
+
+      const result = await service.forgotPassword(known);
+      const unknownResult = await service.forgotPassword(unknown);
+
+      expect(result).toEqual(FORGOT_PASSWORD_BODY);
+      expect(unknownResult).toEqual(FORGOT_PASSWORD_BODY);
+      expect(mockSupabaseAdmin.auth.admin.generateLink).not.toHaveBeenCalled();
+      expect(mockEmailRepo.insertSends).not.toHaveBeenCalled();
+      expect(mockEmailRepo.countRecentSends).toHaveBeenCalledWith(
+        known.email,
+        expect.any(Date),
+      );
     });
 
     it('enqueues exactly one send for a known address', async () => {

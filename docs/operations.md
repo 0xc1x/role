@@ -92,18 +92,18 @@ Si el job falla, busca el evento `orders_expiration_failed` por `errorType`/`err
 
 Onboarding de negocios ya usa el email como identidad de Auth; conserva esa restricción existente y no introduzcas otro contrato de lead.
 
-**Semántica de `delivery_status` (aclarada el 2026-11-28).** `PENDIENTE` no es
-un estado de entrega: es una marca humana de «falta atender». Si Resend falla,
+**Semántica de `delivery_status` (cerrada el 2026-11-28).** Si Resend falla,
 `contact.service.ts` encola un `email_sends` con `source_type='contact'`,
-`source_id=<lead>` y hasta 5 intentos; ese reintento lo ejecuta
-`campaigns.cron.ts` → `processTransactionalBatch` con backoff de 5 min ×
-intento. Ningún job cambia el `delivery_status` de `app_store`: el lead sigue
-`PENDIENTE` aunque el correo se entregue después, y el único cambio del panel
-es `PATCH /contact-inbox/:id/handled` (`PROCESADO`), que es una marca de
-«atendido por una persona», no un reenvío. Para saber si el correo llegó, mirar
-la fila de `email_sends` por `source_id`; no el estado del inbox. Una futura
-sincronización de estados deberá ser una migración nueva: las policies de
-`app_store` están selladas.
+`source_id=<lead>` y hasta 5 intentos; `campaigns.cron.ts` →
+`processTransactionalBatch` lo reintenta con backoff de 5 min × intento. Antes
+el lead seguía `PENDIENTE` para siempre aunque el correo se entregara: ahora
+`ContactCron` (cada 5 min) ejecuta `ContactService.syncDeliveryStatuses()`,
+que lee los leads `PENDIENTE`, toma el envío más reciente por `source_id` y
+escribe `PROCESADO` si el estado es `sent`/`delivered`, o `ERROR` si agotó los
+5 intentos. Los envíos aún pendientes/queued/processing se dejan `PENDIENTE`.
+El panel mantiene `PATCH /contact-inbox/:id/handled` como marca humana de
+«atendido», ortogonal a la entrega; para auditar el correo, la fila de
+`email_sends` por `source_id` sigue siendo la fuente de verdad.
 
 ## Rotación de secretos
 

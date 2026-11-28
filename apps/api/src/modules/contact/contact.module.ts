@@ -4,11 +4,17 @@ import { EmailMarketingRepository } from '../email-marketing/email-marketing.rep
 import { RendererService } from '../email-marketing/renderer.service';
 import { StoreModule } from '../store/store.module';
 import { ContactController } from './contact.controller';
+import { ContactCron } from './contact.cron';
 import { ContactService } from './contact.service';
 
 @Module({
   imports: [AppConfigModule, StoreModule],
   controllers: [ContactController],
-  providers: [ContactService, EmailMarketingRepository, RendererService],
+  providers: [
+    ContactService,
+    ContactCron,
+    EmailMarketingRepository,
+    RendererService,
+  ],
 })
 export class ContactModule {}

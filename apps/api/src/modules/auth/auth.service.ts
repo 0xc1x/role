@@ -55,6 +55,9 @@ type SessionProfile = {
  * code that would notice is the cron tick, minutes later.
  */
 const RECOVERY_TEMPLATE = 'auth-password-recovery';
+
+/** Cooldown por dirección: cierra el delta de timing que el throttle por IP no ve. */
+const FORGOT_PASSWORD_COOLDOWN_MS = 5 * 60 * 1000;
 const EMAIL_CHANGE_TEMPLATE = 'auth-email-change-confirmation';
 
 /**
@@ -364,6 +367,19 @@ export class AuthService {
     // Before anything else, including the template lookup: an address with no
     // mailbox behind it must not produce a queued send that bounces later.
     assertDeliverableAddress(body.email);
+
+    // Cooldown por dirección. El throttle del controlador es por IP, así que
+    // dos cuentas detrás de la misma IP no se frenan entre sí, y un atacante que
+    // rota IP tampoco. `email_sends` ya guarda el correo de cada envío; el
+    // índice (email, created_at desc) hace que la comprobación sea barata.
+    // Ambas ramas —cuenta existe y no existe— se cortan aquí igual: el
+    // resultado es el mismo cuerpo 200 y no hay INSERT ni generateLink que
+    // distinga un correo de otro.
+    const since = new Date(Date.now() - FORGOT_PASSWORD_COOLDOWN_MS);
+    if ((await this.emailRepo.countRecentSends(body.email, since)) > 0) {
+      this.logger.log({ event: 'password_recovery_cooldown' });
+      return FORGOT_PASSWORD_RESPONSE;
+    }
 
     // Both branches, same cost. See the note above on why the lookup is first.
     const template = await this.findTemplate(RECOVERY_TEMPLATE);

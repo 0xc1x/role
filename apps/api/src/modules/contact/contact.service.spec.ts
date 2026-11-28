@@ -27,6 +27,7 @@ describe('ContactService', () => {
     listTemplates: jest.fn(),
     findTemplateById: jest.fn(),
     findComponentById: jest.fn(),
+    findSendsBySourceIds: jest.fn(),
   };
   const renderer = {
     renderVariables: jest.fn((s: string) => s),
@@ -35,6 +36,7 @@ describe('ContactService', () => {
   const storeRepo = {
     insert: jest.fn(),
     updateDeliveryStatus: jest.fn(),
+    list: jest.fn(),
   };
 
   const baseDto: CreateContactDto = {
@@ -230,6 +232,72 @@ describe('ContactService', () => {
         expect.objectContaining({
           value: expect.objectContaining({ to: 'negocios@role.ec' }),
         }),
+      );
+    });
+  });
+
+  describe('ContactService.syncDeliveryStatuses', () => {
+    const pending = [
+      { id: 'lead-sent' },
+      { id: 'lead-exhausted' },
+      { id: 'lead-retrying' },
+      { id: 'lead-without-send' },
+    ];
+
+    beforeEach(() => {
+      storeRepo.list.mockResolvedValue({ rows: pending, total: pending.length });
+      emailRepo.findSendsBySourceIds.mockResolvedValue([
+        {
+          source_id: 'lead-sent',
+          status: 'sent',
+          attempts: 1,
+          max_attempts: 5,
+          error_message: null,
+          created_at: new Date('2026-11-28T10:00:00Z'),
+        },
+        {
+          source_id: 'lead-exhausted',
+          status: 'failed',
+          attempts: 5,
+          max_attempts: 5,
+          error_message: 'domain not verified',
+          created_at: new Date('2026-11-28T10:01:00Z'),
+        },
+        {
+          source_id: 'lead-retrying',
+          status: 'failed',
+          attempts: 1,
+          max_attempts: 5,
+          error_message: 'temporary',
+          created_at: new Date('2026-11-28T10:02:00Z'),
+        },
+      ]);
+    });
+
+    test('cierra PROCESADO solo cuando el correo sí se envió', async () => {
+      const result = await service.syncDeliveryStatuses();
+
+      expect(result).toEqual({
+        pending: 4,
+        processed: 1,
+        errored: 1,
+      });
+      expect(storeRepo.updateDeliveryStatus).toHaveBeenCalledWith(
+        'lead-sent',
+        'PROCESADO',
+      );
+      expect(storeRepo.updateDeliveryStatus).toHaveBeenCalledWith(
+        'lead-exhausted',
+        'ERROR',
+        { error: 'domain not verified' },
+      );
+      expect(storeRepo.updateDeliveryStatus).not.toHaveBeenCalledWith(
+        'lead-retrying',
+        expect.anything(),
+      );
+      expect(storeRepo.updateDeliveryStatus).not.toHaveBeenCalledWith(
+        'lead-without-send',
+        expect.anything(),
       );
     });
   });

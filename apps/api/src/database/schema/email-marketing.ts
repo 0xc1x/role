@@ -1,3 +1,4 @@
+import { desc } from 'drizzle-orm';
 import {
   boolean,
   index,
@@ -245,5 +246,6 @@ export const emailSends = pgTable(
       .on(t.scheduled_at)
       .where(sql`status in ('pending','queued')`),
     index('idx_email_sends_queued_at').on(t.queued_at),
+    index('idx_email_sends_email_created_at').on(t.email, desc(t.created_at)),
   ],
 );

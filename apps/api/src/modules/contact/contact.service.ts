@@ -127,6 +127,66 @@ export class ContactService {
     return { ok: true as const, id: entry.id };
   }
 
+  /**
+   * Reconcilia `app_store.delivery_status` con el resultado REAL del correo.
+   *
+   * `PENDIENTE` se escribe al recibir el lead y nunca se limpia cuando el
+   * reintento encolado en `email_sends` termina: el inbox seguía diciendo
+   * "pendiente" aunque el mensaje hubiera salido (o agotado los 5 intentos).
+   * Consultar por `source_id` es la única forma de saberlo sin convertir el
+   * estado en un recibo falso.
+   */
+  async syncDeliveryStatuses(): Promise<{
+    pending: number;
+    processed: number;
+    errored: number;
+  }> {
+    const { rows } = await this.storeRepo.list({
+      namespace: 'contact',
+      delivery_status: 'PENDIENTE',
+      page: 1,
+      limit: 100,
+    });
+    const sends = await this.emailRepo.findSendsBySourceIds(
+      'contact',
+      rows.map((row) => row.id),
+    );
+    const latest = new Map<string, (typeof sends)[number]>();
+    for (const send of sends) {
+      if (send.source_id && !latest.has(send.source_id)) {
+        latest.set(send.source_id, send);
+      }
+    }
+
+    let processed = 0;
+    let errored = 0;
+    for (const lead of rows) {
+      const send = latest.get(lead.id);
+      if (!send) continue;
+      if (send.status === 'sent' || send.status === 'delivered') {
+        await this.storeRepo.updateDeliveryStatus(lead.id, 'PROCESADO');
+        processed += 1;
+      } else if (
+        send.status === 'failed' &&
+        send.attempts >= send.max_attempts
+      ) {
+        await this.storeRepo.updateDeliveryStatus(lead.id, 'ERROR', {
+          error: send.error_message ?? 'retry attempts exhausted',
+        });
+        errored += 1;
+      }
+      // pending/queued/processing siguen PENDIENTE: el cron de campañas
+      // todavía puede entregarlos.
+    }
+    this.logger.log({
+      event: 'contact_delivery_status_synced',
+      pending: rows.length,
+      processed,
+      errored,
+    });
+    return { pending: rows.length, processed, errored };
+  }
+
   private async resolveCities(): Promise<string[]> {
     const row = await this.appConfigRepo.findByKey('contact.cities');
     if (

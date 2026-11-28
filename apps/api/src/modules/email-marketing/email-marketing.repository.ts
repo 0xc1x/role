@@ -5,6 +5,7 @@ import {
   count,
   desc,
   eq,
+  gte,
   ilike,
   inArray,
   isNull,
@@ -475,6 +476,38 @@ export class EmailMarketingRepository {
         updated_at: new Date(),
       })
       .where(eq(emailSends.id, id));
+  }
+
+  /**
+   * Envíos de un origen externo (p. ej. `contact`), ordenados por fecha.
+   * `ContactService` usa el más reciente por `source_id` para reconciliar
+   * `app_store.delivery_status` con el resultado REAL del correo.
+   */
+  /** Envíos recientes a una dirección (cooldown de `forgot-password`). */
+  async countRecentSends(email: string, since: Date): Promise<number> {
+    const [row] = await this.db
+      .select({ c: count() })
+      .from(emailSends)
+      .where(and(eq(emailSends.email, email), gte(emailSends.created_at, since)));
+    return Number(row?.c ?? 0);
+  }
+
+  async findSendsBySourceIds(
+    sourceType: string,
+    sourceIds: string[],
+  ): Promise<SendRow[]> {
+    if (sourceIds.length === 0) return [];
+    const rows = await this.db
+      .select()
+      .from(emailSends)
+      .where(
+        and(
+          eq(emailSends.source_type, sourceType),
+          inArray(emailSends.source_id, sourceIds),
+        ),
+      )
+      .orderBy(desc(emailSends.created_at));
+    return rows as SendRow[];
   }
 
   async markCancelled(id: string) {

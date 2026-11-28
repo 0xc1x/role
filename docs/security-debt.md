@@ -314,17 +314,18 @@ Fuera de la base, y sin forma de verificar desde el repo: bundle ID final,
 filtradas en Supabase, y Turnstile cuando exista frontend y verificación
 server-side.
 
-> **Canal residual de `forgot-password` (inventariado el 2026-11-28).**
-> `POST /auth/forgot-password` tiene throttle `default` 3/min y `auth` 5/h,
-> ambos por IP (`auth.controller.ts:139-144`; `rate-limit.module.ts`). No hay
-> cooldown por correo ni por cuenta en DB, Redis ni `AuthService`: la razón es
-> que `email_sends` no tiene índice por `email` (`email-marketing.ts:237-248`).
-> `auth.service.ts:351-359` iguala el trabajo de las dos ramas (template
-> lookup antes de decidir, mismo par de round trips, cuerpo 200 congelado) y
-> admite que el delta residual —un INSERT en `email_sends` y el hash de GoTrue—
-> está **reducido, no cerrado**. Decisión: aceptar el riesgo tal cual; cerrarlo
-> exige índice nuevo (migración) y una política de cooldown por dirección, no
-> un parche en el controlador. Dueño: backend.
+> **Canal residual de `forgot-password` (cerrado el 2026-11-28).**
+> `POST /auth/forgot-password` conserva el throttle por IP (`default` 3/min,
+> `auth` 5/h) y añade un cooldown de **5 minutos por dirección**: si
+> `email_sends` ya tiene un envío reciente a ese correo, `AuthService` devuelve
+> el mismo cuerpo 200 sin `generateLink` ni INSERT. Las dos ramas —cuenta
+> existe y no existe— se cortan en el mismo punto, así que desaparece el delta
+> que antes quedaba reducido pero no cerrado. La comprobación usa el índice
+> `(email, created_at desc)` declarado en la migración
+> `20261128074334_add_email_sends_email_recent_index.sql` (aplicada por
+> `apply_migration`, `md5sum` `8a5763d7ee1e1ef911c9a9c1de1c548b` = ledger) y
+> en `email-marketing.ts`. El log del corte es `password_recovery_cooldown`,
+> sin correo ni link. Dueño: backend.
 
 > **Precisión añadida el 2026-11-16 (PIN de staff).** El runbook
 > [`docs/pin-hardening.md`](pin-hardening.md) verifica los controles de Auth que
